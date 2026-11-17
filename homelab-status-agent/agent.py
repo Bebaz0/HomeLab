@@ -149,7 +149,10 @@ def collect(services):
         {"type": "ListAllContainers", "params": {"limit": 0}},  # limit 0 = all; default pages at 30
         {"X-Api-Key": env("KOMODO_API_KEY"), "X-Api-Secret": env("KOMODO_API_SECRET")},
     ))
-    if isinstance(items, list):
+    if items == []:
+        # a key without Read on the server gets [] instead of an error; never report 0/0 as truth
+        errors.append("komodo: 0 containers visíveis (a API key tem Read no server?)")
+    elif isinstance(items, list):
         p["containers"] = {"running": sum(c.get("state") == "running" for c in items), "total": len(items)}
         by_name = {c.get("name"): c for c in items}
         p["services"] = [
