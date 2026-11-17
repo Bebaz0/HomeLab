@@ -1,0 +1,8 @@
+# Allowlist: só o que está aqui aparece publicamente em status.afonsolima.dev.
+# name      -> texto público (1-40 chars)
+# container -> nome do container a verificar (nunca é enviado)
+# url       -> opcional, só https público
+services:
+  - name: afonsolima.dev
+    container: web_portfolio
+    url: https://afonsolima.dev

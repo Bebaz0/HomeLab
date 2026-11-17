@@ -1,0 +1,32 @@
+services:
+  agent:
+    image: python:3.14.10-alpine
+    container_name: homelab-status-agent
+    labels:
+      - wud.tag.include=^\d+\.\d+\.\d+-alpine$$
+    # entrypoint (not command) so `docker compose run --rm agent --dry-run` appends the flag
+    entrypoint: ["python", "-u", "/app/agent.py"]
+    env_file: .env
+    volumes:
+      - ./agent.py:/app/agent.py:ro
+      - ./services.yaml:/app/services.yaml:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    user: "65534:65534"
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # unhealthy if the last 202 is older than 3 min (or never happened)
+      test: ["CMD", "python", "-c", "import os,sys,time; sys.exit(time.time() - os.path.getmtime('/tmp/last_ok') > 180)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 1
+    networks: [homelab]
+    restart: unless-stopped
+
+networks:
+  homelab:
+    external: true
