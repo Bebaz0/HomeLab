@@ -1,6 +1,6 @@
 services:
   couchdb:
-    image: couchdb:3.5.2.1
+    image: couchdb:3.5.3
     container_name: couchdb
     restart: unless-stopped
     env_file: .env

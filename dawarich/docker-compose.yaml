@@ -40,7 +40,7 @@ services:
       timeout: 10s
 
   dawarich_app:
-    image: freikin/dawarich:1.14.5
+    image: freikin/dawarich:1.23.0
     container_name: dawarich_app
     networks: [dawarich, homelab]
     volumes:
@@ -51,8 +51,12 @@ services:
     tty: true
     entrypoint: web-entrypoint.sh
     command: ['bin/rails', 'server', '-p', '3000', '-b', '::']
-    restart: on-failure
+    restart: unless-stopped
+    stop_grace_period: 60s
     environment:
+      SIDEKIQ_EMBEDDED: "true"
+      WEB_CONCURRENCY: "0"
+      BACKGROUND_PROCESSING_CONCURRENCY: 2
       RAILS_ENV: production
       SELF_HOSTED: "true"
       REDIS_URL: redis://dawarich_redis:6379
@@ -89,51 +93,6 @@ services:
         limits:
           cpus: '2.0'
           memory: 4G
-
-  dawarich_sidekiq:
-    image: freikin/dawarich:1.14.5
-    container_name: dawarich_sidekiq
-    networks: [dawarich]
-    volumes:
-      - dawarich_public:/var/app/public
-      - dawarich_watched:/var/app/tmp/imports/watched
-      - dawarich_storage:/var/app/storage
-    stdin_open: true
-    tty: true
-    entrypoint: sidekiq-entrypoint.sh
-    command: ['sidekiq']
-    restart: on-failure
-    environment:
-      RAILS_ENV: production
-      SELF_HOSTED: "true"
-      REDIS_URL: redis://dawarich_redis:6379
-      DATABASE_HOST: dawarich_db
-      DATABASE_PORT: 5432
-      DATABASE_USERNAME: dawarich
-      DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
-      DATABASE_NAME: dawarich_production
-      APPLICATION_HOSTS: "${TS_HOST},localhost,127.0.0.1,::1"
-      APPLICATION_PROTOCOL: https
-      BACKGROUND_PROCESSING_CONCURRENCY: 5
-      SECRET_KEY_BASE: ${SECRET_KEY_BASE}
-      RAILS_LOG_TO_STDOUT: "true"
-      PHOTON_API_HOST: photon.komoot.io
-      PHOTON_API_USE_HTTPS: true
-    logging:
-      driver: "json-file"
-      options:
-        max-size: 50m
-        max-file: 3
-    healthcheck:
-      test: ["CMD-SHELL", "pgrep -f sidekiq"]
-      interval: 10s
-      retries: 30
-      start_period: 60s
-      timeout: 10s
-    depends_on:
-      dawarich_db: { condition: service_healthy, restart: true }
-      dawarich_redis: { condition: service_healthy, restart: true }
-      dawarich_app: { condition: service_healthy, restart: true }
 
 volumes:
   dawarich_db_data:

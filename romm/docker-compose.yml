@@ -1,6 +1,6 @@
 services:
   romm:
-    image: rommapp/romm:5.2.0
+    image: ghcr.io/rommapp/romm:5.4.1
     container_name: romm
     restart: unless-stopped
     env_file: .env

@@ -30,7 +30,7 @@ services:
       - homelab
 
   mongo:
-    image: mongo:7.0.43
+    image: mongo:7.0.48
     container_name: your_spotify_mongo
     restart: unless-stopped
     command: ["--wiredTigerCacheSizeGB", "0.5"]

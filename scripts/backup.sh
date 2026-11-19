@@ -17,6 +17,10 @@ docker ps -q | xargs -r docker inspect -f \
   | grep -Ev "^(/proc|/sys|/var/log|/etc/(os-release|passwd|group|localtime)|/var/run/docker.sock|/)$" \
   | sort -u | sed "s/^/WARNING: not backed up: /" || true
 
+# The tar image must be local before the stop: with adguard down the host has no DNS,
+# so a pruned alpine meant 12 nights of stop/start with no backup (2026-11-08..19).
+docker pull -q alpine >/dev/null || docker image inspect alpine >/dev/null
+
 RUNNING=$(docker ps -q | tr "\n" " ")
 # ponytail: restart order is docker ps order, not dependency order. Apps retry; fine here.
 trap "docker start $RUNNING >/dev/null" EXIT
