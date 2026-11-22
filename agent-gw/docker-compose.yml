@@ -1,0 +1,31 @@
+services:
+  agent-gw:
+    image: caddy:2.11-alpine
+    container_name: agent-gw
+    restart: unless-stopped
+    # Credentials injected into the agent's requests. Hermes never sees this file.
+    env_file: .env
+    command: caddy run --config /etc/caddy/conf/Caddyfile --adapter caddyfile
+    volumes:
+      # whole dir, not the file: a file bind mount goes stale when an editor saves
+      - .:/etc/caddy/conf:ro
+      - ./logs:/var/log/caddy
+    user: "1000:1000"   # owns ./logs; listens on >1024 only
+    tmpfs: ["/data:uid=1000,gid=1000", "/config:uid=1000,gid=1000"]
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]   # the image's caddy binary carries this file cap; exec fails without it
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    networks:
+      homelab:
+      agent:
+        # fixed, top of the /24 so dynamic allocation (from .2 up) never takes it;
+        # it is the only entry in Hermes' dashboard.trusted_proxies
+        ipv4_address: 172.30.0.254
+
+networks:
+  homelab:
+    external: true
+  agent:
+    external: true

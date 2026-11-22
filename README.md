@@ -2,7 +2,7 @@
 
 # 🍚 arroz — my homelab
 
-**One box, 19 self-hosted services, no port forwarding: remote access is Tailscale only.**
+**One box, 21 self-hosted services, no port forwarding: remote access is Tailscale only.**
 
 <p>
   <img src="https://img.shields.io/badge/Docker_Compose-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker Compose">
@@ -11,7 +11,7 @@
   <img src="https://img.shields.io/badge/AdGuard_Home-68BC71?style=flat-square&logo=adguard&logoColor=white" alt="AdGuard Home">
   <img src="https://img.shields.io/badge/Komodo-2E3440?style=flat-square&logo=rust&logoColor=white" alt="Komodo">
   <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
-  <img src="https://img.shields.io/badge/services-19-8A2BE2?style=flat-square" alt="19 services">
+  <img src="https://img.shields.io/badge/services-21-8A2BE2?style=flat-square" alt="21 services">
 </p>
 
 </div>
@@ -46,6 +46,7 @@ Every service is a small Docker Compose stack in its own folder. They all share 
 | | [Excalidraw](https://excalidraw.com) | Whiteboard and diagrams |
 | | [Paperless-ngx](https://docs.paperless-ngx.com) | Scans, OCRs and indexes every paper document |
 | | [Obsidian LiveSync](https://github.com/vrtmrz/obsidian-livesync) | CouchDB backend syncing my Obsidian vault across devices |
+| | [Hermes Agent](https://hermes-agent.nousresearch.com) | Sandboxed AI agent on Telegram, running on my Claude subscription |
 | | **[PR Review](prreview/)** ⭐ | *Custom:* static-analysis bot for my GitHub PRs |
 | **Fun** | [Your Spotify](https://github.com/Yooooomi/your_spotify) | Spotify Wrapped, but all year round |
 | | [RomM](https://romm.app) | Retro game library that plays in the browser |

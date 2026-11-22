@@ -1,0 +1,15 @@
+[Unit]
+Description=Firewall for the agent Docker network (Hermes)
+# Rules in place before any container starts.
+Before=docker.service
+After=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/agent-fw.nft
+ExecReload=/usr/sbin/nft -f /etc/agent-fw.nft
+ExecStop=/usr/sbin/nft delete table inet agent_fw
+
+[Install]
+WantedBy=multi-user.target

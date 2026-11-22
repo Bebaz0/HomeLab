@@ -17,14 +17,16 @@ services:
       - "8448:8448"
       - "8449:8449"
       - "8450:8450"
+      - "8451:8451"
     volumes:
       # whole dir, not the file: a file bind mount pins the inode and goes stale when an editor saves
       - .:/etc/caddy/conf:ro
       - caddydata:/data
       - caddyconfig:/config
       - /etc/caddy/certs:/etc/caddy/certs:ro
-    networks:
-      - homelab
+    # Not on the `agent` network: that would hand Hermes every *.homelab site.
+    # The Hermes dashboard goes through agent-gw.
+    networks: [homelab]
 
 volumes:
   caddydata:
