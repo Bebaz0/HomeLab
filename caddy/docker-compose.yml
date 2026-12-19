@@ -17,6 +17,7 @@ services:
       - "8448:8448"
       - "8449:8449"
       - "8450:8450"
+      - "8451:8451"
       - "8452:8452"
     volumes:
       # whole dir, not the file: a file bind mount pins the inode and goes stale when an editor saves
