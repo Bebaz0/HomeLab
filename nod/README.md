@@ -16,6 +16,7 @@ links to it:
 | `compose.override.yaml` | Claude Code server image, `agent` network, no host port |
 | `Dockerfile.claude` | `nod-server:local` + Claude Code |
 | `nod-claude-plan.patch` | Lifts the "desktop app only" gate on Claude plan sign-in (2 UI checks, 1 server check) |
+| `patches/*.patch` | Our other source changes, applied in name order after the one above. `0001`: installable web app (PWA) and collapsible assistants row on mobile |
 
 ## Network
 
@@ -43,13 +44,33 @@ Check the disk first: a full build takes ~12 GB of build cache for a while.
 
 ```sh
 df -h /                       # want 15 GB+ free
-cd ~/homelab/nod/src && git checkout -- . && git pull --ff-only
-git apply ~/homelab/nod/nod-claude-plan.patch   # if it fails, the gates moved: redo by hand
+(
+set -e                        # stop at the first failure
+cd ~/homelab/nod/src
+git reset --hard && git clean -fd public src   # drops our patches, reapplied below
+git pull --ff-only
+for p in ~/homelab/nod/nod-claude-plan.patch ~/homelab/nod/patches/*.patch; do
+  git apply --3way "$p"       # if it fails, upstream moved: redo that patch by hand
+done
 cd deployment/self-host
+docker tag nod-server:claude nod-server:claude-prev   # for rollback
 docker compose -f compose.yaml --env-file .env build
-docker build -f Dockerfile.claude -t nod-server:claude .
+docker build -t nod-server:claude - < Dockerfile.claude   # stdin: -f fails on the symlink
 docker compose -f compose.yaml -f compose.override.yaml --env-file .env up -d --wait
+)
 docker builder prune -af
 ```
 
-`git checkout -- .` leaves the symlinks (`.env`, override, `Dockerfile.claude`), which are untracked.
+Both patch sources are needed: without `nod-claude-plan.patch`, signing in with Claude stops working.
+Any new change to the source must be saved as a patch file, or the next update erases it.
+The reset and clean leave the symlinks (`.env`, override, `Dockerfile.claude`), which are untracked.
+
+### Roll back
+
+```sh
+cd ~/homelab/nod/src/deployment/self-host
+docker tag nod-server:claude-prev nod-server:claude
+docker compose -f compose.yaml -f compose.override.yaml --env-file .env up -d --wait
+```
+
+This restores the server image only, not the database.

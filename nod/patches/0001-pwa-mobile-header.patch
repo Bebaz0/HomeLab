@@ -1,0 +1,210 @@
+diff --git a/index.html b/index.html
+index 037ad64..ba3fac3 100644
+--- a/index.html
++++ b/index.html
+@@ -8,6 +8,10 @@
+     <meta name="referrer" content="no-referrer" />
+     <link rel="icon" type="image/png" href="/favicon.png" />
+     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
++    <link rel="manifest" href="/manifest.webmanifest" />
++    <meta name="mobile-web-app-capable" content="yes" />
++    <meta name="apple-mobile-web-app-capable" content="yes" />
++    <meta name="apple-mobile-web-app-title" content="Nod" />
+     <script src="/theme-init.js"></script>
+     <title>Nod</title>
+   </head>
+diff --git a/public/manifest.webmanifest b/public/manifest.webmanifest
+new file mode 100644
+index 0000000..3594d1b
+--- /dev/null
++++ b/public/manifest.webmanifest
+@@ -0,0 +1,14 @@
++{
++  "name": "Nod",
++  "short_name": "Nod",
++  "id": "/",
++  "start_url": "/",
++  "scope": "/",
++  "display": "standalone",
++  "background_color": "#1e1b21",
++  "theme_color": "#1e1b21",
++  "icons": [
++    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
++    { "src": "/nod-logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
++  ]
++}
+diff --git a/src/web/access.html b/src/web/access.html
+index c6667fb..e77b0f6 100644
+--- a/src/web/access.html
++++ b/src/web/access.html
+@@ -8,6 +8,10 @@
+     <meta name="referrer" content="no-referrer" />
+     <link rel="icon" type="image/png" href="/favicon.png" />
+     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
++    <link rel="manifest" href="/manifest.webmanifest" />
++    <meta name="mobile-web-app-capable" content="yes" />
++    <meta name="apple-mobile-web-app-capable" content="yes" />
++    <meta name="apple-mobile-web-app-title" content="Nod" />
+     <script src="/theme-init.js"></script>
+     <title>Nod</title>
+   </head>
+diff --git a/src/web/chat.html b/src/web/chat.html
+index df3da9b..75c8f61 100644
+--- a/src/web/chat.html
++++ b/src/web/chat.html
+@@ -8,6 +8,10 @@
+     <meta name="referrer" content="no-referrer" />
+     <link rel="icon" type="image/png" href="/favicon.png" />
+     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
++    <link rel="manifest" href="/manifest.webmanifest" />
++    <meta name="mobile-web-app-capable" content="yes" />
++    <meta name="apple-mobile-web-app-capable" content="yes" />
++    <meta name="apple-mobile-web-app-title" content="Nod" />
+     <script src="/theme-init.js"></script>
+     <title>Nod</title>
+   </head>
+diff --git a/src/web/components/bots.css b/src/web/components/bots.css
+index 63e76fd..4700cc9 100644
+--- a/src/web/components/bots.css
++++ b/src/web/components/bots.css
+@@ -1014,8 +1014,10 @@ button.panel-row-head {
+   }
+   .bot-nav {
+     flex-direction: row;
++    flex-wrap: wrap;
+     align-items: center;
+-    gap: 8px;
++    gap: 4px 8px;
++    min-width: 0;
+   }
+   .bot-brand {
+     width: auto;
+@@ -1050,7 +1052,8 @@ button.panel-row-head {
+     display: none;
+   }
+   .bot-list {
+-    flex: 1;
++    order: 3;
++    flex: 1 0 100%;
+     flex-direction: row;
+     gap: 4px;
+     min-width: 0;
+@@ -1069,6 +1072,7 @@ button.panel-row-head {
+   .bot-foot {
+     order: 2;
+     flex: none;
++    flex-direction: row;
+     margin: 0;
+   }
+   .bot-foot-item {
+@@ -1087,8 +1091,9 @@ button.panel-row-head {
+   }
+ }
+ @media (max-width: 760px) and (orientation: landscape) {
+-  .bot-foot {
+-    flex-direction: row;
++  .bot-list {
++    order: 0;
++    flex: 1;
+   }
+ }
+ @keyframes bot-pop {
+@@ -2270,3 +2275,17 @@ button.work-empty {
+   color: var(--color-text-tertiary);
+   font-size: 14px;
+ }
++.bot-collapse {
++  display: none;
++}
++@media (max-width: 760px) {
++  .bot-collapse {
++    display: inline-flex;
++  }
++  [data-bots-collapsed] .bot-collapse svg {
++    transform: rotate(-90deg);
++  }
++  [data-bots-collapsed] .bot-list {
++    display: none;
++  }
++}
+diff --git a/src/web/components/bots.tsx b/src/web/components/bots.tsx
+index 01cd571..aacd6dd 100644
+--- a/src/web/components/bots.tsx
++++ b/src/web/components/bots.tsx
+@@ -20,6 +20,7 @@ import { botActivity, botPath, botsChanged, toast, type Bot } from '../lib/bots'
+ import { clayRoles } from '../lib/clay-avatar';
+ import {
+   Blocks,
++  ChevronDown,
+   FileText,
+   LoaderCircle,
+   Plus,
+@@ -308,6 +309,14 @@ export function BotNav({
+   const [menu, setMenu] = useState<{ bot: Bot; point: { x: number; y: number } }>();
+   const [editing, setEditing] = useState<Bot>();
+   const [removing, setRemoving] = useState<Bot>();
++  const [botsCollapsed, setBotsCollapsed] = useState(
++    () => readUiPreference('nod.bot-row-collapsed') === 'true',
++  );
++  const toggleBots = () =>
++    setBotsCollapsed((value) => {
++      writeUiPreference('nod.bot-row-collapsed', String(!value));
++      return !value;
++    });
+   const ids = bots.map((bot) => bot.id).join();
+   const list = useRef<HTMLUListElement>(null);
+   const rowTops = useRef(new Map<string, number>());
+@@ -360,11 +369,27 @@ export function BotNav({
+   };
+   const openMenu = (bot: Bot, point: { x: number; y: number }) => setMenu({ bot, point });
+   return (
+-    <nav className="bot-nav" aria-label="Chats">
++    <nav
++      className="bot-nav"
++      aria-label="Chats"
++      data-bots-collapsed={(bots.length > 0 && botsCollapsed) || undefined}
++    >
+       <div className="bot-top">
+         <Button variant="ghost" size="icon" aria-label="New nod" onClick={() => newBot('sidebar')}>
+           <Plus size={16} aria-hidden="true" />
+         </Button>
++        {bots.length > 0 && (
++          <Button
++            variant="ghost"
++            size="icon"
++            className="bot-collapse"
++            aria-label={botsCollapsed ? 'Show assistants' : 'Hide assistants'}
++            aria-expanded={!botsCollapsed}
++            onClick={toggleBots}
++          >
++            <ChevronDown size={16} aria-hidden="true" />
++          </Button>
++        )}
+       </div>
+       <Tooltip
+         content={rail ? 'Nod' : undefined}
+diff --git a/src/web/lib/ui-preferences.ts b/src/web/lib/ui-preferences.ts
+index ccc262f..58c72e4 100644
+--- a/src/web/lib/ui-preferences.ts
++++ b/src/web/lib/ui-preferences.ts
+@@ -7,6 +7,7 @@ type UiPreference =
+   | 'nod.artifacts-sort'
+   | 'nod.trace-open'
+   | 'nod.trace-width'
++  | 'nod.bot-row-collapsed'
+   | `nod.feedback.discovery.${string}`
+   | `nod.feedback.report.${string}`
+   | `nod.panel-first.${string}`;
+diff --git a/vite.config.ts b/vite.config.ts
+index 6519b25..3ed44f2 100644
+--- a/vite.config.ts
++++ b/vite.config.ts
+@@ -144,7 +144,7 @@ function startupAssets(): Plugin {
+       for (const file of analytics.dynamicImports) files.add(file);
+       for (const file of Object.keys(bundle))
+         if (/^assets\/survey-card-/.test(file)) files.add(file);
+-      await measure('chat with surveys', files, 2_350_000, 640_000);
++      await measure('chat with surveys', files, 2_360_000, 645_000); // homelab: headroom for local PWA patch
+     },
+   };
+ }
