@@ -7,6 +7,8 @@ this container; the caller only presents HOMELAB_MCP_TOKEN.
 """
 import os
 import secrets
+from datetime import date
+from typing import Literal
 
 import httpx
 import uvicorn
@@ -17,12 +19,14 @@ KOMODO = os.environ.get("KOMODO_URL", "http://komodo-core:9120")
 WUD = os.environ.get("WUD_URL", "http://wud:3000")
 TOKEN = os.environ["HOMELAB_MCP_TOKEN"]
 komodo_headers = {"X-Api-Key": os.environ["KOMODO_API_KEY"], "X-Api-Secret": os.environ["KOMODO_API_SECRET"]}
+YS = os.environ.get("YOUR_SPOTIFY_URL", "http://your_spotify_server:8080")
+YS_TOKEN = os.environ.get("YOUR_SPOTIFY_PUBLIC_TOKEN", "")  # guest token: GET only
 wud_auth = (os.environ["WUD_USER"], os.environ["WUD_PASSWORD"])
 
 mcp = FastMCP(
     "homelab",
     instructions="Read-only view of the arroz homelab (Komodo stacks, WUD image updates), "
-    "plus pull/deploy/restart of a Komodo stack. Nothing else on the host is reachable.",
+    "plus pull/deploy/restart of a Komodo stack, and the owner's Spotify listening history (read only). Nothing else on the host is reachable.",
     stateless_http=True,
     # The host is checked by the bearer token below; Nod calls us as homelab-mcp:8080.
     transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False),
@@ -101,6 +105,45 @@ def deploy_stack(stack: str) -> dict:
 def restart_stack(stack: str) -> dict:
     """Restart the containers of a Komodo stack."""
     return execute("RestartStack", stack)
+
+
+def spotify(path: str, **params) -> object:
+    if not YS_TOKEN:
+        raise ValueError("YOUR_SPOTIFY_PUBLIC_TOKEN is not set in homelab-mcp/.env on arroz.")
+    r = httpx.get(f"{YS}/spotify/{path}", params={**params, "token": YS_TOKEN}, timeout=60)
+    if r.is_error:  # not raise_for_status(): its message carries the URL, token included
+        raise ValueError(f"Your Spotify answered {r.status_code}")
+    return r.json()
+
+
+@mcp.tool()
+def spotify_recent(limit: int = 20, offset: int = 0) -> list[dict]:
+    """The owner's most recently played Spotify tracks, newest first (limit 1-20, page with offset)."""
+    return [
+        {
+            "played_at": p["played_at"],
+            "track": p["track"]["name"],
+            "artists": [a["name"] for a in p["track"].get("full_artists", [])],
+            "album": (p["track"].get("full_album") or {}).get("name"),
+        }
+        for p in spotify("gethistory", number=max(1, min(limit, 20)), offset=max(0, offset))
+    ]
+
+
+@mcp.tool()
+def spotify_top(kind: Literal["songs", "artists", "albums"], start: date, end: date, limit: int = 10) -> list[dict]:
+    """The owner's most listened songs, artists or albums between start and end (YYYY-MM-DD, end not included; limit 1-30)."""
+    # every row carries a track and an album, but for artists/albums they are just the first one found
+    shown = {"songs": ("track", "artist", "album"), "albums": ("album", "artist"), "artists": ("artist",)}
+    rows = spotify(f"top/{kind}", start=start.isoformat(), end=end.isoformat(), nb=max(1, min(limit, 30)), offset=0)
+    return [
+        {
+            **{k: r[k]["name"] for k in shown[kind]},
+            "plays": r.get("count"),
+            "minutes": round(r.get("duration_ms", 0) / 60000),
+        }
+        for r in rows
+    ]
 
 
 app = mcp.streamable_http_app()

@@ -15,3 +15,17 @@
 
 	reverse_proxy nod:4310
 }
+
+# Dawarich's own MCP server (three read-only tools), for Nod. Only this path: the
+# API key Nod holds is good for the whole Dawarich API, deletes included.
+:8445 {
+	handle /api/v1/mcp {
+		reverse_proxy dawarich_app:3000 {
+			# Rails checks both against APPLICATION_HOSTS
+			header_up Host localhost
+			header_up X-Forwarded-Host localhost
+			header_up X-Forwarded-Proto https
+		}
+	}
+	respond 404
+}
