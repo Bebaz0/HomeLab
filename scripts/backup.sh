@@ -34,4 +34,5 @@ docker run --rm -v /:/host:ro -v "$OUT:/out" alpine \
     --exclude="home/bebaz/homelab/homepage/config/logs" \
     -C /host home/bebaz/homelab var/lib/docker/volumes etc/caddy
 
-find "$OUT" -name "homelab-*.tar.gz" -mtime +2 -delete
+# Keep the 2 newest (names sort by date). Runs only after a successful tar (set -e).
+ls -1 "$OUT"/homelab-*.tar.gz | sort -r | tail -n +3 | xargs -r rm -f
