@@ -17,6 +17,15 @@
 	reverse_proxy hermes:9119
 }
 
+# Nod web UI, for the main Caddy only ({$TS_HOST}:8452 there). Nod checks the
+# Host and Origin against NOD_PUBLIC_URL, and asks for its own access token.
+:4310 {
+	@not_homelab not remote_ip 172.19.0.0/16
+	respond @not_homelab 403
+
+	reverse_proxy nod:4310
+}
+
 # The agent's only way into the homelab. Allowlisted routes, credentials injected
 # here so Hermes never holds them, and every request logged.
 :8080 {
@@ -32,6 +41,9 @@
 	route {
 	@not_agent not remote_ip 172.30.0.0/24
 	respond @not_agent 403
+	# Nod's browser (fixed IP in nod/compose.override.yaml) runs untrusted pages
+	@nod_browser remote_ip 172.30.0.253
+	respond @nod_browser 403
 
 	# Komodo, as the hermes service user: every read, and only these executes.
 	# Never /write, /user, /auth, /ws, terminals or RunStackService (`compose run`

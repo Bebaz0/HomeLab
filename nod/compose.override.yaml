@@ -1,0 +1,43 @@
+# Overrides for Nod's own deployment/self-host/compose.yaml (source in ~/homelab/nod/src).
+# - server image with Claude Code, so "Sign in with Claude" uses the Claude plan;
+#   its login lives in the claude-home volume
+# - server and browser on the agent network (172.30.0.0/24), behind agent-fw like
+#   Hermes: internet yes, LAN / host / tailnet / other containers no
+# - no host port: reached through agent-gw:4310 and Caddy {$TS_HOST}:8452
+# The workspace keeps its own network; Nod firewalls it (checked: no LAN/host/tailnet).
+services:
+  server:
+    image: nod-server:claude
+    build: !reset null
+    ports: !reset []
+    environment:
+      NOD_CLAUDE_PATH: /usr/local/bin/claude
+      DISABLE_AUTOUPDATER: "1"
+      TZ: Europe/Lisbon
+    volumes:
+      - claude-home:/home/node
+    networks: !override
+      backend:
+      control:
+      agent:
+        aliases: [nod]
+    # the host resolver is Tailscale 100.100.100.100, which agent-fw blocks
+    dns: [1.1.1.1, 9.9.9.9]
+    labels:
+      - wud.watch=false
+  browser:
+    networks: !override
+      agent:
+        # fixed, so agent-gw can refuse it: web pages run in this browser and
+        # must never reach the agent-gw:8080 door (Komodo/WUD with injected creds)
+        ipv4_address: 172.30.0.253
+    dns: [1.1.1.1, 9.9.9.9]
+    labels:
+      - wud.watch=false
+
+volumes:
+  claude-home:
+
+networks:
+  agent:
+    external: true

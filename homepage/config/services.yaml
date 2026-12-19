@@ -167,6 +167,15 @@
         server: local
         container: hermes
 
+    - Nod:
+        icon: mdi-robot-happy-outline
+        href: https://{{HOMEPAGE_VAR_TS_HOST}}:8452
+        description: Agente pessoal (subscrição Claude)
+        # sem siteMonitor: o Nod responde 403 a qualquer Host que não seja o do
+        # NOD_PUBLIC_URL; o estado vem do healthcheck do contentor
+        server: local
+        container: nod-server-1
+
     - Your Spotify:
         icon: your-spotify.png
         href: https://{{HOMEPAGE_VAR_TS_HOST}}:8446

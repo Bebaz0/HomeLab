@@ -36,3 +36,6 @@ homepage/backup-*/
 insta-bot/.venv/
 __pycache__/
 .pytest_cache/
+
+# Nod source clone (n8n-io/nod), rebuilt locally; see nod/README.md
+nod/src/

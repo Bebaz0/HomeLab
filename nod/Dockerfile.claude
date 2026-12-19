@@ -1,0 +1,5 @@
+# homelab: Claude Code in the Nod server, for "Sign in with Claude" on a self-hosted server.
+FROM nod-server:local
+USER root
+RUN npm install -g @anthropic-ai/claude-code@latest && claude --version
+USER node

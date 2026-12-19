@@ -1,0 +1,39 @@
+diff --git a/src/server/models.ts b/src/server/models.ts
+index ec28af3..005d62c 100644
+--- a/src/server/models.ts
++++ b/src/server/models.ts
+@@ -1286,7 +1286,7 @@ export function createModelService(options: {
+   }
+   async function begin(provider: SignInModelProvider, connectionId?: string) {
+     if (closed) throw new ConnectionError('Model connections have stopped.');
+-    if (provider === 'anthropic' && !options.desktop)
++    if (false && provider === 'anthropic' && !options.desktop) // homelab: allow Claude plan on self-hosted
+       throw new ConnectionError(
+         'Claude plan sign-in is available only in the Nod desktop app, on the computer with Claude Code.',
+       );
+diff --git a/src/web/components/models.tsx b/src/web/components/models.tsx
+index 255af4e..e940bef 100644
+--- a/src/web/components/models.tsx
++++ b/src/web/components/models.tsx
+@@ -156,7 +156,7 @@ function offersSignIn(provider: ModelProvider) {
+   return (
+     provider === 'openai' ||
+     provider === 'openrouter' ||
+-    (provider === 'anthropic' && desktopRuntimeAvailable())
++    provider === 'anthropic'
+   );
+ }
+ 
+diff --git a/src/web/pages/onboarding/steps/brain.tsx b/src/web/pages/onboarding/steps/brain.tsx
+index f0a337c..f06d6ec 100644
+--- a/src/web/pages/onboarding/steps/brain.tsx
++++ b/src/web/pages/onboarding/steps/brain.tsx
+@@ -84,7 +84,7 @@ type View = keyof typeof depth;
+ function signsIn(provider: ModelProvider): provider is SignInProvider {
+   return (
+     provider === 'openai' ||
+-    (provider === 'anthropic' && desktopRuntimeAvailable()) ||
++    provider === 'anthropic' ||
+     provider === 'openrouter'
+   );
+ }
