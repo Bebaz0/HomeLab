@@ -22,7 +22,6 @@ links to it:
 ```
 Tailscale ─► caddy :8452 ─► agent-gw :4310 ─► nod-server (agent net)
 nod-server, nod-browser  ── agent-fw: internet yes; LAN, host, tailnet, other containers no
-nod-browser (172.30.0.253) ── refused by agent-gw, so web pages can't use the :8080 door
 nod-workspace            ── Nod's own firewall (NET_ADMIN sidecar): no private addresses
 runtime                  ── the only Docker socket; docker-proxy.mjs allows only exec/inspect
                             on the workspace and browser containers

@@ -3,8 +3,6 @@ services:
     image: caddy:2.11-alpine
     container_name: agent-gw
     restart: unless-stopped
-    # Credentials injected into the agent's requests. The agent never sees this file.
-    env_file: .env
     command: caddy run --config /etc/caddy/conf/Caddyfile --adapter caddyfile
     volumes:
       # whole dir, not the file: a file bind mount goes stale when an editor saves
@@ -21,8 +19,7 @@ services:
       homelab:
       agent:
         # fixed, top of the /24 so dynamic allocation (from .2 up) never takes it;
-        # (172.30.0.253 is Nod's browser, see ../nod)
-        ipv4_address: 172.30.0.254
+            ipv4_address: 172.30.0.254
 
 networks:
   homelab:

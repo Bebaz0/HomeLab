@@ -28,9 +28,6 @@ services:
   browser:
     networks: !override
       agent:
-        # fixed, so agent-gw can refuse it: web pages run in this browser and
-        # must never reach the agent-gw:8080 door (Komodo/WUD with injected creds)
-        ipv4_address: 172.30.0.253
     dns: [1.1.1.1, 9.9.9.9]
     labels:
       - wud.watch=false
