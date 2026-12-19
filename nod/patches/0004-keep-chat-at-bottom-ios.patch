@@ -1,12 +1,12 @@
 diff --git a/src/web/pages/chat.tsx b/src/web/pages/chat.tsx
-index 60c7fd6..5048d98 100644
+index 60c7fd6..4e1bd7d 100644
 --- a/src/web/pages/chat.tsx
 +++ b/src/web/pages/chat.tsx
 @@ -1011,6 +1011,7 @@ export function Chat({
    const [canReturn, setCanReturn] = useState(false);
    const stickToBottom = useRef(true);
    const scrollSize = useRef({ content: 0, viewport: 0 });
-+  const followedAt = useRef(-Infinity);
++  const touchedAt = useRef(-Infinity);
    const latestScrollUpdate = useRef(updateAway);
    latestScrollUpdate.current = updateAway;
    const streamTimes = useRef(new Map<string, string>());
@@ -14,29 +14,20 @@ index 60c7fd6..5048d98 100644
    }
    function cancelReturn() {
      returning.current = false;
-+    followedAt.current = -Infinity;
++    touchedAt.current = performance.now();
      releaseRead();
      unreadPositioned.current = currentUnreadVisit.current;
    }
-@@ -2671,7 +2673,9 @@ export function Chat({
-   /* Scroll only the chat list: scrollIntoView also scrolls the page and, on iOS with the keyboard open, the visual viewport, which pushes the whole app up. */
-   function scrollChatToBottom(behavior: ScrollBehavior) {
-     const element = scroll.current;
--    if (element) element.scrollTo({ top: element.scrollHeight, behavior });
-+    if (!element) return;
-+    if (matchMedia('(pointer: coarse)').matches) followedAt.current = performance.now();
-+    element.scrollTo({ top: element.scrollHeight, behavior });
-   }
-   function updateAway() {
-     const element = scroll.current;
-@@ -2682,7 +2686,9 @@ export function Chat({
+@@ -2682,7 +2684,11 @@ export function Chat({
        !returning.current &&
        !window.getSelection()?.toString() &&
        (scrollSize.current.content !== element.scrollHeight ||
 -        scrollSize.current.viewport !== element.clientHeight)
 +        scrollSize.current.viewport !== element.clientHeight ||
-+        /* iOS can move the list back up by itself just after it is sent to the bottom. Only a touch means the person left. */
-+        performance.now() - followedAt.current < 1000)
++        /* iOS can move the list up by itself, by more than a screen in one step. A person leaves by touch or in small steps. */
++        (element.scrollHeight - element.scrollTop - element.clientHeight > element.clientHeight &&
++          performance.now() - touchedAt.current > 1000 &&
++          matchMedia('(pointer: coarse)').matches))
      )
        element.scrollTop = element.scrollHeight;
      scrollSize.current = { content: element.scrollHeight, viewport: element.clientHeight };
