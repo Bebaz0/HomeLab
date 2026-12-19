@@ -16,7 +16,7 @@ links to it:
 | `compose.override.yaml` | Claude Code server image, `agent` network, no host port |
 | `Dockerfile.claude` | `nod-server:local` + Claude Code |
 | `nod-claude-plan.patch` | Lifts the "desktop app only" gate on Claude plan sign-in (2 UI checks, 1 server check) |
-| `patches/*.patch` | Our other source changes, applied in name order after the one above. `0001`: installable web app (PWA) and collapsible assistants row on mobile. `0002`: loads the Web Push client served by `../nod-notify`. `0003`: the chat keeps its scroll position (upstream #2402) |
+| `patches/*.patch` | Our other source changes, applied in name order after the one above. `0001`: installable web app (PWA) and collapsible assistants row on mobile. `0002`: loads the Web Push client served by `../nod-notify`. `0003`: the chat keeps its scroll position (upstream #2402). `0004`: on iOS, the chat goes back to the bottom when the list moves up with no touch |
 
 ## Network
 
