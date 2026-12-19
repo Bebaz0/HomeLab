@@ -1,0 +1,32 @@
+# Push notifications for Nod: listens to its events and posts each new reply or
+# pending approval to ntfy (title = who is talking, body = preview).
+# Reaches Nod through agent-gw, like Caddy does; the agent network cannot reach ntfy.
+services:
+  nod-notify:
+    image: node:24.24.0-alpine
+    container_name: nod-notify
+    restart: unless-stopped
+    init: true
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    working_dir: /app
+    command: ["node", "notify.mjs"]
+    env_file: .env
+    volumes:
+      - ./notify.mjs:/app/notify.mjs:ro
+    networks:
+      - homelab
+    labels:
+      - wud.watch=true
+      - wud.tag.include=^24\.\d+\.\d+-alpine$$
+    logging:
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+networks:
+  homelab:
+    external: true

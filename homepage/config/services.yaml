@@ -167,6 +167,13 @@
         server: local
         container: nod-server-1
 
+    - Nod Notify:
+        icon: mdi-bell-ring-outline
+        description: Avisos do Nod para o ntfy
+        # sem href nem siteMonitor: não tem interface web
+        server: local
+        container: nod-notify
+
     - Your Spotify:
         icon: your-spotify.png
         href: https://{{HOMEPAGE_VAR_TS_HOST}}:8446
