@@ -1,0 +1,24 @@
+services:
+  homelab-mcp:
+    build: .
+    image: homelab/homelab-mcp:local
+    container_name: homelab-mcp
+    restart: unless-stopped
+    # Komodo key/secret, WUD login, and the token Nod presents. Nod never sees the first two.
+    env_file: .env
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    user: "65534:65534"
+    mem_limit: 128m
+    networks:
+      agent:     # where Nod's server calls it (homelab-mcp:8080/mcp)
+      homelab:   # where it reaches komodo-core and wud
+    labels:
+      - wud.watch=false   # local build
+
+networks:
+  agent:
+    external: true
+  homelab:
+    external: true

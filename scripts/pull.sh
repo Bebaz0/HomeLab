@@ -22,7 +22,7 @@ cd "$(dirname "$0")/.."
 
 REMOTE=origin/main
 # Paths whose code runs on the host or holds the sandbox together.
-SENSITIVE='^(insta-bot|scripts|nod|agent-fw|agent-gw|caddy|komodo|wud|homelab-status-agent|\.github)/|\.(sh|service|timer)$'
+SENSITIVE='^(insta-bot|scripts|nod|agent-fw|agent-gw|homelab-mcp|caddy|komodo|wud|homelab-status-agent|\.github)/|\.(sh|service|timer)$'
 # Compose options that hand a container the host.
 DANGEROUS='docker\.sock|privileged|network_mode:[[:space:]]*"?host|pid:[[:space:]]*"?host|ipc:[[:space:]]*"?host|cap_add|devices:|security_opt:.*unconfined|^\+[[:space:]]*-[[:space:]]*"?/:'
 
