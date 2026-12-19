@@ -158,15 +158,6 @@
         server: local
         container: vaultwarden
 
-    - Hermes Agent:
-        icon: mdi-robot-outline
-        href: https://{{HOMEPAGE_VAR_TS_HOST}}:8451
-        description: Agente IA no Telegram
-        # via agent-gw: o homepage não está (nem deve estar) na rede agent
-        siteMonitor: http://agent-gw:9119
-        server: local
-        container: hermes
-
     - Nod:
         icon: mdi-robot-happy-outline
         href: https://{{HOMEPAGE_VAR_TS_HOST}}:8452

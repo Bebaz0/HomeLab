@@ -2,19 +2,9 @@
 	auto_https off
 	admin off
 	servers {
-		# The main Caddy (homelab network) forwards the real client IP and scheme
-		# for the Hermes dashboard; nothing else is trusted.
+		# The main Caddy (homelab network) forwards the real client IP and scheme.
 		trusted_proxies static 172.19.0.0/16
 	}
-}
-
-# Hermes dashboard, for the main Caddy only ({$TS_HOST}:8451 there).
-# Hermes trusts X-Forwarded-* from this container's fixed IP, 172.30.0.254.
-:9119 {
-	@not_homelab not remote_ip 172.19.0.0/16
-	respond @not_homelab 403
-
-	reverse_proxy hermes:9119
 }
 
 # Nod web UI, for the main Caddy only ({$TS_HOST}:8452 there). Nod checks the
@@ -27,7 +17,7 @@
 }
 
 # The agent's only way into the homelab. Allowlisted routes, credentials injected
-# here so Hermes never holds them, and every request logged.
+# here so the agent never holds them, and every request logged.
 :8080 {
 	log {
 		output file /var/log/caddy/agent-api.log {

@@ -1,5 +1,5 @@
 [Unit]
-Description=Firewall for the agent Docker network (Hermes)
+Description=Firewall for the agent Docker network (Nod)
 # Rules in place before any container starts.
 Before=docker.service
 After=network-pre.target

@@ -1,5 +1,5 @@
 #!/usr/sbin/nft -f
-# Isolates the `agent` Docker network (172.30.0.0/24, Hermes) from the LAN, the
+# Isolates the `agent` Docker network (172.30.0.0/24: Nod's server and browser) from the LAN, the
 # host and the tailnet; the public internet stays open.
 #
 # Its own table, so Docker and ufw never rewrite it, and a drop here is final
@@ -7,8 +7,8 @@
 # across network re-creation as long as the subnet stays 172.30.0.0/24.
 #
 # Install (root-owned copy: the repo is writable by whatever merges into it):
-#   sudo install -m 644 hermes/firewall/agent-fw.nft /etc/agent-fw.nft
-#   sudo install -m 644 hermes/firewall/agent-fw.service /etc/systemd/system/
+#   sudo install -m 644 agent-fw/agent-fw.nft /etc/agent-fw.nft
+#   sudo install -m 644 agent-fw/agent-fw.service /etc/systemd/system/
 #   sudo systemctl daemon-reload && sudo systemctl enable --now agent-fw
 
 table inet agent_fw

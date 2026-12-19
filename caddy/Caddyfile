@@ -122,15 +122,7 @@ insta-bot.homelab:80 {
 	reverse_proxy 172.17.0.1:8091
 }
 
-# Hermes dashboard: Tailscale HTTPS only, no *.homelab name (it reads/writes the agent's
-# secrets, so its basic auth must not cross the LAN in plain HTTP). Login is Hermes' own.
-# Via agent-gw: this Caddy stays off the agent network.
-{$TS_HOST}:8451 {
-	import ts
-	reverse_proxy agent-gw:9119
-}
-
-# Nod (personal agent, ../nod): Tailscale HTTPS only, via agent-gw like Hermes.
+# Nod (personal agent, ../nod): Tailscale HTTPS only, via agent-gw (this Caddy stays off the agent network).
 {$TS_HOST}:8452 {
 	import ts
 	reverse_proxy agent-gw:4310

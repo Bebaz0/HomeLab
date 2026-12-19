@@ -3,7 +3,7 @@ services:
     image: caddy:2.11-alpine
     container_name: agent-gw
     restart: unless-stopped
-    # Credentials injected into the agent's requests. Hermes never sees this file.
+    # Credentials injected into the agent's requests. The agent never sees this file.
     env_file: .env
     command: caddy run --config /etc/caddy/conf/Caddyfile --adapter caddyfile
     volumes:
@@ -21,7 +21,7 @@ services:
       homelab:
       agent:
         # fixed, top of the /24 so dynamic allocation (from .2 up) never takes it;
-        # it is the only entry in Hermes' dashboard.trusted_proxies
+        # (172.30.0.253 is Nod's browser, see ../nod)
         ipv4_address: 172.30.0.254
 
 networks:

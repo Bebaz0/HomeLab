@@ -24,7 +24,6 @@ romm/library
 romm/assets
 sparkyfitness/postgresql/
 wud/store/
-hermes/feeds/
 agent-gw/logs/
 
 # ---- editor / tooling junk ----

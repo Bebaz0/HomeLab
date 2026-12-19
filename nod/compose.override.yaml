@@ -1,8 +1,8 @@
 # Overrides for Nod's own deployment/self-host/compose.yaml (source in ~/homelab/nod/src).
 # - server image with Claude Code, so "Sign in with Claude" uses the Claude plan;
 #   its login lives in the claude-home volume
-# - server and browser on the agent network (172.30.0.0/24), behind agent-fw like
-#   Hermes: internet yes, LAN / host / tailnet / other containers no
+# - server and browser on the agent network (172.30.0.0/24), behind agent-fw
+#   (../agent-fw): internet yes, LAN / host / tailnet / other containers no
 # - no host port: reached through agent-gw:4310 and Caddy {$TS_HOST}:8452
 # The workspace keeps its own network; Nod firewalls it (checked: no LAN/host/tailnet).
 services:

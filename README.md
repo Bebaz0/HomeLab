@@ -46,7 +46,6 @@ Every service is a small Docker Compose stack in its own folder. They all share 
 | | [Excalidraw](https://excalidraw.com) | Whiteboard and diagrams |
 | | [Paperless-ngx](https://docs.paperless-ngx.com) | Scans, OCRs and indexes every paper document |
 | | [Obsidian LiveSync](https://github.com/vrtmrz/obsidian-livesync) | CouchDB backend syncing my Obsidian vault across devices |
-| | [Hermes Agent](https://hermes-agent.nousresearch.com) | Sandboxed AI agent on Telegram, running on my Claude subscription |
 | | [Nod](https://nod.n8n.io) | Personal agent with its own browser and workspace, on my Claude plan, [behind the agent firewall](nod/) |
 | | **[PR Review](prreview/)** ⭐ | *Custom:* static-analysis bot for my GitHub PRs |
 | **Fun** | [Your Spotify](https://github.com/Yooooomi/your_spotify) | Spotify Wrapped, but all year round |
