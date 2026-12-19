@@ -1,0 +1,10 @@
+{
+  "name": "nod-notify",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "notify.mjs",
+  "dependencies": {
+    "web-push": "4.0.0"
+  }
+}

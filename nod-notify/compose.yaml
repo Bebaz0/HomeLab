@@ -1,9 +1,10 @@
 # Push notifications for Nod: listens to its events and posts each new reply or
-# pending approval to ntfy (title = who is talking, body = preview).
+# pending approval by Web Push to the Nod PWA, or to ntfy while nobody subscribed.
 # Reaches Nod through agent-gw, like Caddy does; the agent network cannot reach ntfy.
 services:
   nod-notify:
-    image: node:24.24.0-alpine
+    build: .
+    image: nod-notify:local
     container_name: nod-notify
     restart: unless-stopped
     init: true
@@ -12,16 +13,13 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     mem_limit: 128m
-    working_dir: /app
-    command: ["node", "notify.mjs"]
     env_file: .env
     volumes:
-      - ./notify.mjs:/app/notify.mjs:ro
+      - ./data:/data   # VAPID keys and subscriptions
     networks:
       - homelab
     labels:
-      - wud.watch=true
-      - wud.tag.include=^24\.\d+\.\d+-alpine$$
+      - wud.watch=false   # local build
     logging:
       options:
         max-size: "5m"

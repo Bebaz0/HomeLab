@@ -1,0 +1,24 @@
+diff --git a/index.html b/index.html
+index ba3fac3..7ccbc83 100644
+--- a/index.html
++++ b/index.html
+@@ -12,6 +12,7 @@
+     <meta name="mobile-web-app-capable" content="yes" />
+     <meta name="apple-mobile-web-app-capable" content="yes" />
+     <meta name="apple-mobile-web-app-title" content="Nod" />
++    <script src="/nod-push/client.js" defer></script>
+     <script src="/theme-init.js"></script>
+     <title>Nod</title>
+   </head>
+diff --git a/src/web/chat.html b/src/web/chat.html
+index 75c8f61..e835e08 100644
+--- a/src/web/chat.html
++++ b/src/web/chat.html
+@@ -12,6 +12,7 @@
+     <meta name="mobile-web-app-capable" content="yes" />
+     <meta name="apple-mobile-web-app-capable" content="yes" />
+     <meta name="apple-mobile-web-app-title" content="Nod" />
++    <script src="/nod-push/client.js" defer></script>
+     <script src="/theme-init.js"></script>
+     <title>Nod</title>
+   </head>

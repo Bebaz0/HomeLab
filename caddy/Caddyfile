@@ -125,7 +125,13 @@ insta-bot.homelab:80 {
 # Nod (personal agent, ../nod): Tailscale HTTPS only, via agent-gw (this Caddy stays off the agent network).
 {$TS_HOST}:8452 {
 	import ts
-	reverse_proxy agent-gw:4310
+	# Web Push for the PWA (../nod-notify), same origin as Nod
+	handle /nod-push/* {
+		reverse_proxy nod-notify:8080
+	}
+	handle {
+		reverse_proxy agent-gw:4310
+	}
 }
 
 paperless.homelab:80 {
