@@ -6,6 +6,7 @@
 # any compose Komodo deploys. Hermes can push to GitHub as you, so GitHub cannot
 # tell its commits from yours. This pull is where you see them.
 # Never run it, or a plain `git pull`, from a timer.
+# The one exception is auto-deploy.sh, which only applies image tag changes.
 #
 # Commits signed with your own SSH key are trusted and skipped. Everything else
 # is shown: Hermes' commits, GitHub web merges, and any commit claiming to be you.
