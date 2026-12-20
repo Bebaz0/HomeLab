@@ -1,6 +1,6 @@
 services:
   agent:
-    image: python:3.14.10-alpine
+    image: python:3.15.3-alpine
     container_name: homelab-status-agent
     labels:
       - wud.tag.include=^\d+\.\d+\.\d+-alpine$$
