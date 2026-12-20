@@ -40,7 +40,7 @@ services:
       timeout: 10s
 
   dawarich_app:
-    image: freikin/dawarich:1.23.0
+    image: freikin/dawarich:1.26.0
     container_name: dawarich_app
     networks: [dawarich, homelab]
     volumes:
