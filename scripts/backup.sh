@@ -22,8 +22,10 @@ docker ps -q | xargs -r docker inspect -f \
 docker pull -q alpine >/dev/null || docker image inspect alpine >/dev/null
 
 RUNNING=$(docker ps -q | tr "\n" " ")
-# ponytail: restart order is docker ps order, not dependency order. Apps retry; fine here.
-trap "docker start $RUNNING >/dev/null" EXIT
+# ponytail: restart order is docker ps order, not dependency order. Apps retry, but a container
+# that shares another's network (nod-workspace) fails if it starts first, so a second pass starts
+# what failed. One level of dependency only; a chain of them would need a loop.
+trap "docker start $RUNNING >/dev/null || docker start $RUNNING >/dev/null" EXIT
 docker stop $RUNNING >/dev/null
 
 # ponytail: tar as root in a container - bebaz cannot read root-owned volume data and
