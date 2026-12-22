@@ -15,8 +15,12 @@ services:
       - SYS_ADMIN
     security_opt:
       - apparmor:unconfined
+    env_file: ../ntfy/.env   # NTFY_NOD_TOKEN, for the phone alerts
     volumes:
       - netdataconfig:/etc/netdata
+      - ./health_alarm_notify.conf:/etc/netdata/health_alarm_notify.conf:ro
+      # the file, not the dir: the entrypoint writes to the dir
+      - ./health.d/arroz.conf:/etc/netdata/health.d/arroz.conf:ro
       - netdatalib:/var/lib/netdata
       - netdatacache:/var/cache/netdata
       - /:/host/root:ro,rslave

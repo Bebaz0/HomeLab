@@ -24,7 +24,7 @@ Every service is a small Docker Compose stack in its own folder. They all share 
 
 - **Two ways in, one proxy.** Plain-HTTP `*.homelab` names for the LAN, resolved by AdGuard. Services that need HTTPS (Vaultwarden, the PWAs, OAuth callbacks) get their own port on the Tailscale hostname, using a real cert from `tailscale cert`.
 - **Databases stay private.** Postgres, MariaDB, Mongo and Redis only live on per-stack internal networks. Only the frontends join `homelab`.
-- **Ops:** [Homepage](homepage/) is the dashboard, [Komodo](komodo/) manages the stacks, [WUD](wud/) checks for image updates every morning, and [Netdata](netdata/) watches the host.
+- **Ops:** [Homepage](homepage/) is the dashboard, [Komodo](komodo/) manages the stacks, [WUD](wud/) checks for image updates every morning, and [Netdata](netdata/) watches the host. Overuse, crashed containers, power cuts and failed backups reach my phone through ntfy ([alarms](netdata/health.d/arroz.conf)).
 
 ## Services
 
