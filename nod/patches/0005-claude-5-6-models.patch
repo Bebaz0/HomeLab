@@ -1,0 +1,44 @@
+diff --git a/src/providers/pi/model-catalog.ts b/src/providers/pi/model-catalog.ts
+index 9d29bc3..1a3ffcf 100644
+--- a/src/providers/pi/model-catalog.ts
++++ b/src/providers/pi/model-catalog.ts
+@@ -139,6 +139,19 @@ export function openAIModels(region: OpenAIRegion = 'global'): Model<'openai-res
+   }));
+ }
+ 
++const claudeSuccessors: Record<string, { id: string; name: string }> = {
++  'claude-opus-5-5': { id: 'claude-opus-5-6', name: 'Claude Opus 5.6' },
++  'claude-sonnet-5-5': { id: 'claude-sonnet-5-6', name: 'Claude Sonnet 5.6' },
++};
++
++export function anthropicModels(models: Model<Api>[]): Model<Api>[] {
++  const known = new Set(models.map(({ id }) => id));
++  return models.flatMap((model) => {
++    const successor = claudeSuccessors[model.id];
++    return successor && !known.has(successor.id) ? [{ ...model, ...successor }, model] : [model];
++  });
++}
++
+ export const nativeAudioModel: Model<'openai-completions'> = {
+   id: 'gpt-audio-1.5',
+   name: 'GPT Audio 1.5',
+diff --git a/src/providers/pi/models.ts b/src/providers/pi/models.ts
+index d77e3a2..6ba0a98 100644
+--- a/src/providers/pi/models.ts
++++ b/src/providers/pi/models.ts
+@@ -62,6 +62,7 @@ import { anthropicCache, cachePrefixes, openAiCache } from './prompt-cache.ts';
+ import { ModelServiceError, modelServiceError } from '../model-error.ts';
+ import {
+   antLingModel,
++  anthropicModels,
+   nativeAudioModel,
+   openAIModels,
+   assistantModelId,
+@@ -1006,6 +1007,7 @@ export function createPiModelBackend(options: { fetch?: typeof fetch } = {}): Mo
+       let local = assistantModels(
+         provider === 'ant-ling' ? [antLingModel] : (await runtime()).getModels(provider),
+       );
++      if (provider === 'anthropic') local = anthropicModels(local);
+       if (provider === 'openai') {
+         const own = openAIModels(credential?.type === 'api_key' ? credential.region : undefined);
+         local = [...local.filter((m) => !own.some(({ id }) => id === m.id)), ...own];

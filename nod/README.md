@@ -16,7 +16,7 @@ links to it:
 | `compose.override.yaml` | Claude Code server image, `agent` network, no host port |
 | `Dockerfile.claude` | `nod-server:local` + Claude Code |
 | `nod-claude-plan.patch` | Lifts the "desktop app only" gate on Claude plan sign-in (2 UI checks, 1 server check) |
-| `patches/*.patch` | Our other source changes, applied in name order after the one above. `0001`: installable web app (PWA) and collapsible assistants row on mobile. `0002`: loads the Web Push client served by `../nod-notify`. `0003`: the chat keeps its scroll position (upstream #2402). `0004`: on iOS, the chat goes back to the bottom when the list jumps up by more than a screen with no touch |
+| `patches/*.patch` | Our other source changes, applied in name order after the one above. `0001`: installable web app (PWA) and collapsible assistants row on mobile. `0002`: loads the Web Push client served by `../nod-notify`. `0003`: the chat keeps its scroll position (upstream #2402). `0004`: on iOS, the chat goes back to the bottom when the list jumps up by more than a screen with no touch. `0005`: adds Claude Opus 5.6 and Sonnet 5.6 to the model list; drop it once upstream has them |
 
 ## Network
 
@@ -64,6 +64,16 @@ docker builder prune -af
 Both patch sources are needed: without `nod-claude-plan.patch`, signing in with Claude stops working.
 Any new change to the source must be saved as a patch file, or the next update erases it.
 The reset and clean leave the symlinks (`.env`, override, `Dockerfile.claude`), which are untracked.
+
+### New Claude models
+
+Nod shows a model only if both its catalog (`0005`) and Claude Code list it. Claude Code needs a
+version that knows the model (rebuild `nod-server:claude`), and it caches the account's list. If a new
+model is missing, refresh that cache, then use Settings, Models, Reload models:
+
+```sh
+docker exec nod-server-1 claude -p --model claude-opus-5-6 --tools "" --no-session-persistence "Reply with only: ok"
+```
 
 ### Roll back
 
