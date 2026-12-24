@@ -1,0 +1,7 @@
+[Unit]
+Description=Warn if the backups of arroz are too old
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/homelab-backup age

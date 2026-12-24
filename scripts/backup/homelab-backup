@@ -1,0 +1,315 @@
+#!/usr/bin/env bash
+# Nightly backup of arroz with no downtime: database dumps + LVM snapshot + restic.
+# Installed as /usr/local/sbin/homelab-backup by install.sh. See README.md.
+#
+#   homelab-backup run              dump, snapshot, back up, prune, copy to R2 (timer, nightly)
+#   homelab-backup verify           restore the latest snapshot, start every database from it (timer, monthly)
+#   homelab-backup age              warn if the last good backup is too old (timer, every 6 h)
+#   homelab-backup setup-r2         ask for the R2 bucket and keys, then make the first copy
+#   homelab-backup restic ARGS...   restic on the local repository
+#   homelab-backup restic-r2 ARGS...  restic on the R2 repository
+set -euo pipefail
+umask 077
+
+CONF=${CONF:-/etc/homelab-backup}
+STATE=${STATE:-/var/lib/homelab-backup}
+REPO=${REPO:-/var/backups/restic}
+DUMPS=${DUMPS:-/var/backups/homelab-dumps}
+OWNER=${OWNER:-bebaz}
+HOMELAB=${HOMELAB:-/home/$OWNER/homelab}
+VG=${VG:-ubuntu-vg}
+LV=${LV:-ubuntu-lv}
+SNAP=homelab-backup-snap
+SNAP_SIZE=${SNAP_SIZE:-20G}
+MNT=${MNT:-/run/homelab-backup/root}
+VERIFY=${VERIFY:-/var/tmp/homelab-verify}
+KEEP=(--group-by host --keep-daily 7 --keep-weekly 4 --keep-monthly 6)
+
+export RESTIC_PASSWORD_FILE=$CONF/password RESTIC_CACHE_DIR=/var/cache/restic RESTIC_PROGRESS_FPS=0.01
+export GOMAXPROCS=2 LC_ALL=C.UTF-8
+
+problems=()
+problem() { echo "PROBLEM: $1" >&2; problems+=("$1"); }
+
+notify() { # title message
+	local token
+	token=$(sed -n 's/^NTFY_NOD_TOKEN=//p' "$HOMELAB/ntfy/.env") || true
+	NTFY_TOKEN=$token docker exec -e NTFY_TOKEN ntfy ntfy publish --quiet --priority urgent \
+		--tags rotating_light --title "$1" http://localhost:80/nod "$2" >/dev/null || echo "ntfy failed" >&2
+}
+
+r2() ( # restic on R2, in a subshell so the keys stay out of everything else
+	set -a
+	# shellcheck disable=SC1091
+	. "$CONF/r2.env"
+	set +a
+	exec restic -r "$R2_REPOSITORY" "$@"
+)
+
+drop_snapshot() {
+	if mountpoint -q "$MNT"; then umount "$MNT" || umount -l "$MNT"; fi
+	if lvs "$VG/$SNAP" >/dev/null 2>&1; then lvremove -qq -f "$VG/$SNAP"; fi
+}
+
+drop_verify() {
+	docker ps -aq --filter name='^verify-' | xargs -r docker rm -fv >/dev/null
+	rm -rf --one-file-system "${VERIFY:?}"
+}
+
+env_of() { docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$1"; }
+
+# "postgres|mariadb|mongo NAME" for each running database container, so new services are picked up.
+databases() {
+	local c e
+	for c in $(docker ps --format '{{.Names}}' | grep -v '^verify-' | sort); do
+		e=$(env_of "$c") || continue
+		if grep -q '^PGDATA=' <<<"$e"; then echo "postgres $c"
+		elif grep -q '^MARIADB_VERSION=' <<<"$e"; then echo "mariadb $c"
+		elif grep -q '^MONGO_VERSION=' <<<"$e"; then echo "mongo $c"; fi
+	done
+}
+
+# Uncompressed on purpose: restic compresses, and only deduplicates plain text well.
+dump_all() {
+	local kind c out ok f seen=()
+	install -d -m 700 "$DUMPS"
+	while read -r kind c; do
+		ok=1
+		# shellcheck disable=SC2016 # expanded inside the container
+		case $kind in
+		postgres)
+			out=$c.sql
+			docker exec "$c" sh -c 'exec pg_dumpall -U "${POSTGRES_USER:-postgres}"' >"$DUMPS/$out.tmp" </dev/null || ok=0
+			tail -n 8 "$DUMPS/$out.tmp" | grep -q 'dump complete' || ok=0 ;;
+		mariadb)
+			out=$c.sql
+			docker exec "$c" sh -c 'MYSQL_PWD=$MARIADB_ROOT_PASSWORD exec mariadb-dump -uroot --single-transaction --routines --events --all-databases' \
+				>"$DUMPS/$out.tmp" </dev/null || ok=0
+			tail -n 5 "$DUMPS/$out.tmp" | grep -q 'Dump completed' || ok=0 ;;
+		mongo)
+			out=$c.archive
+			docker exec "$c" mongodump --quiet --archive >"$DUMPS/$out.tmp" </dev/null || ok=0
+			[ -s "$DUMPS/$out.tmp" ] || ok=0 ;;
+		esac
+		seen+=("$out")
+		if [ "$ok" = 1 ]; then
+			mv "$DUMPS/$out.tmp" "$DUMPS/$out"
+		else
+			problem "O dump da base de dados $c falhou."
+		fi
+	done < <(databases)
+	# Failed dumps, and dumps of databases that no longer exist, would look like good ones.
+	for f in "${DUMPS:?}"/*; do
+		[ -e "$f" ] || continue
+		[[ " ${seen[*]} " == *" ${f##*/} "* ]] || rm -f -- "$f"
+	done
+}
+
+unknown_binds() {
+	docker ps -q | xargs -r docker inspect -f '{{range .Mounts}}{{if eq .Type "bind"}}{{println .Source}}{{end}}{{end}}' |
+		grep '^/' | grep -Ev "^($HOMELAB|/etc|/proc|/sys|/var/log)(/|$)|^/var/run/docker.sock$|^/$" | sort -u || true
+}
+
+make_readable() { # the Mac pulls this repository as $OWNER; its contents stay encrypted
+	chgrp -R "$OWNER" "$REPO"
+	chmod -R g+rX,g-w "$REPO"
+	find "$REPO" -type d -exec chmod g+s {} +
+}
+
+copy_to_r2() {
+	RESTIC_FROM_REPOSITORY=$REPO RESTIC_FROM_PASSWORD_FILE=$CONF/password r2 copy &&
+		r2 forget "${KEEP[@]}" --prune &&
+		date +%s >"$STATE/last-r2"
+}
+
+cmd_run() {
+	local rc=0 roots free b
+	mkdir -p "$STATE" "$MNT"
+	free=$(df --output=avail -BG "$REPO" | tail -1 | tr -dc 0-9)
+	[ "$free" -ge 20 ] || { problem "Só há $free GB livres no disco."; return 1; }
+	drop_snapshot # left over from a run that was killed
+
+	while read -r b; do [ -z "$b" ] || problem "Pasta fora do backup: $b"; done < <(unknown_binds)
+	dump_all
+
+	# One instant for every file and database: ext4 is frozen for the moment this takes.
+	lvcreate -qq -s -n "$SNAP" -L "$SNAP_SIZE" "$VG/$LV"
+	mount -o ro "/dev/$VG/$SNAP" "$MNT"
+
+	roots=("${HOMELAB#/}" var/lib/docker/volumes etc "${DUMPS#/}")
+	[ ! -f "$MNT/home/$OWNER/cloudflared.env" ] || roots+=("home/$OWNER/cloudflared.env")
+	(cd "$MNT" && restic -r "$REPO" backup --host arroz --exclude-file "$CONF/excludes" "${roots[@]}") || rc=$?
+	drop_snapshot
+	# 3 = a snapshot was made but some files could not be read.
+	[ "$rc" -eq 0 ] || { problem "O restic terminou com o erro $rc."; return 1; }
+	date +%s >"$STATE/last-local"
+
+	restic -r "$REPO" forget "${KEEP[@]}" --prune || problem "A limpeza de cópias antigas falhou."
+	make_readable
+	if [ "$(date +%u)" = 7 ]; then
+		restic -r "$REPO" check --read-data-subset=10% || problem "O repositório local tem erros."
+	fi
+	if [ -f "$CONF/r2.env" ]; then
+		copy_to_r2 || problem "A cópia para o R2 falhou."
+		if [ "$(date +%u)" = 7 ]; then r2 check || problem "O repositório no R2 tem erros."; fi
+	fi
+}
+
+wait_for() { # seconds, command...
+	local n=$1; shift
+	for _ in $(seq "$n"); do "$@" >/dev/null 2>&1 && return 0; sleep 1; done
+	return 1
+}
+
+# Start a copy of a database container, with no network, on the restored files.
+verify_db() { # kind container
+	local kind=$1 c=$2 t=verify-$2 args=() cmd=() src dst out=0
+	while IFS='|' read -r src dst; do
+		[ -n "$src" ] || continue
+		[ -e "$VERIFY$src" ] || { echo "$src is not in the backup"; return 1; }
+		args+=(-v "$VERIFY$src:$dst")
+	done < <(docker inspect -f '{{range .Mounts}}{{.Source}}|{{.Destination}}{{println}}{{end}}' "$c")
+	mapfile -t cmd < <(docker inspect -f '{{range .Config.Cmd}}{{println .}}{{end}}' "$c" | sed '/^$/d')
+	env_of "$c" | sed '/^$/d' >"$VERIFY/env"
+	docker run -d --name "$t" --network none --memory 1g --env-file "$VERIFY/env" "${args[@]}" \
+		"$(docker inspect -f '{{.Image}}' "$c")" "${cmd[@]}" >/dev/null || return 1
+	# shellcheck disable=SC2016
+	case $kind in
+	postgres)
+		wait_for 120 docker exec "$t" sh -c 'pg_isready -q -h 127.0.0.1 -U "$POSTGRES_USER"' &&
+			docker exec "$t" sh -c 'pg_dumpall -U "$POSTGRES_USER" >/dev/null' &&
+			out=$(docker exec "$t" sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc "select count(*) from pg_stat_user_tables"') ;;
+	mariadb)
+		wait_for 120 docker exec "$t" sh -c 'MYSQL_PWD=$MARIADB_ROOT_PASSWORD mariadb -uroot -e "select 1"' &&
+			docker exec "$t" sh -c 'MYSQL_PWD=$MARIADB_ROOT_PASSWORD mariadb-check -uroot --all-databases --silent' &&
+			out=$(docker exec "$t" sh -c 'MYSQL_PWD=$MARIADB_ROOT_PASSWORD mariadb -uroot -Ne "select count(*) from information_schema.tables where table_schema=\"$MARIADB_DATABASE\""') ;;
+	mongo)
+		wait_for 120 docker exec "$t" mongosh --quiet --eval 'db.runCommand({ping:1}).ok' &&
+			docker exec "$t" sh -c 'mongodump --quiet --archive >/dev/null' &&
+			out=$(docker exec "$t" mongosh --quiet --eval \
+				'db.adminCommand({listDatabases:1}).databases.filter(d=>!["admin","config","local"].includes(d.name)).reduce((n,d)=>n+db.getSiblingDB(d.name).getCollectionNames().length,0)') ;;
+	esac || { docker logs --tail 15 "$t" 2>&1; docker rm -fv "$t" >/dev/null; return 1; }
+	docker rm -fv "$t" >/dev/null
+	[ "$out" -gt 0 ] || { echo "$c started but has no tables"; return 1; }
+	echo "ok: $c ($out tables)"
+}
+
+verify_sqlite() {
+	python3 -I - "$VERIFY" <<'PY'
+import os, sqlite3, sys
+bad = n = 0
+for d, _, files in os.walk(sys.argv[1]):
+    for f in files:
+        p = os.path.join(d, f)
+        if os.path.islink(p) or not os.path.isfile(p):
+            continue
+        with open(p, "rb") as h:
+            if h.read(16) != b"SQLite format 3\0":
+                continue
+        n += 1
+        try:
+            c = sqlite3.connect(p)
+            r = c.execute("pragma quick_check").fetchone()[0]
+            c.close()
+        except sqlite3.Error as e:
+            r = str(e)
+        # Needs an extension that only the app loads; the file itself was readable.
+        if r != "ok" and "no such module" not in r and "unknown tokenizer" not in r:
+            bad += 1
+            print("bad:", p[len(sys.argv[1]):], r)
+print(f"sqlite: {n} files, {bad} bad")
+sys.exit(bad > 0 or n == 0)
+PY
+}
+
+cmd_verify() {
+	local kind c from=local
+	mkdir -p "$STATE"
+	drop_verify
+	install -d -m 700 "$VERIFY"
+	# If arroz is gone, the off-site copy is the one that matters, so test that one when it exists.
+	if [ -f "$CONF/r2.env" ]; then
+		from=R2
+		r2 restore latest --host arroz --target "$VERIFY"
+	else
+		restic -r "$REPO" restore latest --host arroz --target "$VERIFY"
+	fi
+	while read -r kind c; do
+		verify_db "$kind" "$c" </dev/null || problem "A base de dados $c não arranca a partir do backup."
+	done < <(databases)
+	verify_sqlite || problem "Há bases de dados SQLite estragadas no backup."
+	[ -s "$VERIFY$HOMELAB/vaultwarden/data/db.sqlite3" ] || problem "O Vaultwarden não está no backup."
+	[ "${#problems[@]}" -gt 0 ] || { date +%s >"$STATE/last-verify"; echo "restore test passed ($from)"; }
+}
+
+age_h() { echo $((($(date +%s) - $(cat "$1" 2>/dev/null || echo 0)) / 3600)); }
+
+cmd_age() {
+	local mac=/home/$OWNER/backups/.mac-last-ok
+	[ "$(age_h "$STATE/last-local")" -le 26 ] || problem "Não há backup local há mais de 26 horas."
+	[ ! -f "$CONF/r2.env" ] || [ "$(age_h "$STATE/last-r2")" -le 50 ] || problem "O R2 não recebe cópias há mais de 2 dias."
+	[ "$(age_h "$STATE/last-verify")" -le 960 ] || problem "O teste de restauro não passa há mais de 40 dias."
+	# Only once the Mac has pulled a first time, and at most one nudge a day.
+	if [ -f "$mac" ] && [ $((($(date +%s) - $(stat -c %Y "$mac")) / 86400)) -ge 7 ] && [ "$(date +%H)" -lt 6 ]; then
+		problem "O Mac não recebe cópias há mais de uma semana."
+	fi
+}
+
+cmd_setup_r2() {
+	local endpoint bucket id secret old=
+	read -r -p "Endpoint S3 (https://....r2.cloudflarestorage.com): " endpoint
+	read -r -p "Nome do bucket: " bucket
+	read -r -p "Access Key ID: " id
+	read -r -s -p "Secret Access Key (não aparece no ecrã): " secret; echo
+	endpoint=${endpoint%/}
+	[[ $endpoint =~ ^https://[0-9a-f]{32}(\.eu)?\.r2\.cloudflarestorage\.com$ && $bucket =~ ^[a-z0-9-]+$ &&
+		$id =~ ^[0-9A-Za-z]+$ && $secret =~ ^[0-9A-Za-z/+=]+$ ]] ||
+		{ echo "Um dos valores não tem o formato esperado; nada foi guardado." >&2; exit 1; }
+	[ ! -f "$CONF/r2.env" ] || { old=$(mktemp); cp "$CONF/r2.env" "$old"; }
+	cat >"$CONF/r2.env" <<-EOF
+		R2_REPOSITORY=s3:$endpoint/$bucket
+		AWS_ACCESS_KEY_ID=$id
+		AWS_SECRET_ACCESS_KEY=$secret
+		AWS_DEFAULT_REGION=auto
+	EOF
+	if r2 cat config >/dev/null 2>&1 ||
+		RESTIC_FROM_REPOSITORY=$REPO RESTIC_FROM_PASSWORD_FILE=$CONF/password r2 init --copy-chunker-params; then
+		echo "Ligado ao R2. A fazer a primeira cópia, que pode demorar."
+		copy_to_r2
+		echo "Feito. A partir de agora vai sozinho todas as noites."
+	else
+		if [ -n "$old" ]; then mv "$old" "$CONF/r2.env"; else rm -f "$CONF/r2.env"; fi
+		echo "Não consegui ligar ao R2; nada foi guardado." >&2
+		exit 1
+	fi
+}
+
+finish() { # title, then what to clean up
+	local rc=$? title=$1; shift
+	trap - EXIT
+	set +e
+	"$@"
+	[ "$rc" -eq 0 ] || [ "${#problems[@]}" -gt 0 ] || problem "Parou com o erro $rc."
+	[ "${#problems[@]}" -gt 0 ] || exit 0
+	notify "$title" "${problems[*]} Ver: journalctl -u 'homelab-backup*'"
+	exit 1
+}
+
+[ "$(id -u)" -eq 0 ] || { echo "Precisa de sudo." >&2; exit 1; }
+action=${1:-}
+[ $# -eq 0 ] || shift
+case $action in
+run | verify | setup-r2)
+	exec 9>/run/homelab-backup.lock
+	flock -w 7200 9 || { notify "Backup do arroz falhou" "Outro backup está preso há 2 horas."; exit 1; }
+	;;
+esac
+case $action in
+run) trap 'finish "Backup do arroz falhou" drop_snapshot' EXIT; cmd_run ;;
+verify) trap 'finish "Teste de restauro falhou" drop_verify' EXIT; cmd_verify ;;
+age) trap 'finish "Backups do arroz atrasados" true' EXIT; cmd_age ;;
+setup-r2) cmd_setup_r2 ;;
+restic) exec restic -r "$REPO" "$@" ;;
+restic-r2) r2 "$@" ;;
+*) sed -n '2,11s/^# \{0,1\}//p' "$0" >&2; exit 2 ;;
+esac

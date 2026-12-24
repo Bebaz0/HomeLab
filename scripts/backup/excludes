@@ -1,0 +1,10 @@
+# Rebuilt by the apps themselves. Everything else under the backed-up folders is kept.
+var/lib/docker/volumes/netdata_netdatacache
+var/lib/docker/volumes/nod_workspace-tools/_data/.npm/_cacache
+var/lib/docker/volumes/nod_workspace-data/_data/**/node_modules
+home/bebaz/homelab/homepage/config/logs
+home/bebaz/homelab/insta-bot/.venv
+home/bebaz/homelab/insta-bot/data/profile/**/*Cache*
+home/bebaz/homelab/your-spotify/data/db*/diagnostic.data
+# DNS query history, 2 GB. AdGuard's settings and statistics are kept.
+home/bebaz/homelab/adguard/work/data/querylog.json*

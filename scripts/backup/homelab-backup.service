@@ -1,0 +1,11 @@
+[Unit]
+Description=Back up arroz (dumps, LVM snapshot, restic)
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/homelab-backup run
+Nice=15
+IOSchedulingClass=idle
+TimeoutStartSec=6h
