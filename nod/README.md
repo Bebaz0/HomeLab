@@ -12,7 +12,7 @@ links to it:
 
 | File | What |
 |---|---|
-| `.env` | Nod's secrets (`NOD_AUTH_TOKEN`, `NOD_VAULT_KEY`, Postgres). Here so `backup.sh` keeps it: without `NOD_VAULT_KEY` the saved credentials can't be decrypted |
+| `.env` | Nod's secrets (`NOD_AUTH_TOKEN`, `NOD_VAULT_KEY`, Postgres). Here so the [backup](../scripts/backup/) keeps it: without `NOD_VAULT_KEY` the saved credentials can't be decrypted |
 | `compose.override.yaml` | Claude Code server image, `agent` network, no host port |
 | `Dockerfile.claude` | `nod-server:local` + Claude Code |
 | `nod-claude-plan.patch` | Lifts the "desktop app only" gate on Claude plan sign-in (2 UI checks, 1 server check) |

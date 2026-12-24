@@ -61,8 +61,8 @@ A Python service that polls GitHub for open PRs and mirrors each repo. It runs *
 ### 🎮 [`insta-bot/`](insta-bot/): "bora" as a service
 My friends invite each other to play LoL in an Instagram group chat, and this bot answers for me. It drives a real headful Chrome under Xvfb with Playwright and watches the thread with a DOM `MutationObserver`. When someone sends an invite ("siga jogar?", "alguém rankeds?", "flex?") it replies with a random "bora", with a global cooldown and accent-insensitive wildcard triggers. It runs as a systemd timer during evening hours only, and a League-themed control panel behind Caddy basic auth handles on/off, dry-run, schedule, triggers and replies, all live without a restart.
 
-### 💾 [`scripts/backup.sh`](scripts/backup.sh): consistent backups the dumb way
-It stops every container, tars the homelab folder, the Docker volumes and the certs from a throwaway Alpine container, then starts everything again. About 60 seconds of downtime buys a crash-consistent copy of every Postgres, Mongo and SQLite database, with zero per-service dump logic. It also warns about any new bind mount outside the backed-up paths.
+### 💾 [`scripts/backup/`](scripts/backup/): nightly backups with no downtime
+Dumps every database, takes an LVM snapshot of the disk and backs it up with restic, encrypted and deduplicated, while everything keeps running. The newest copy also goes to Cloudflare R2, and my Mac pulls the full history. Once a month it restores a backup and starts every database from it, so I know it works. ntfy tells me if anything fails.
 
 ## Secrets
 

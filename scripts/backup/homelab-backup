@@ -24,6 +24,7 @@ SNAP_SIZE=${SNAP_SIZE:-20G}
 MNT=${MNT:-/run/homelab-backup/root}
 VERIFY=${VERIFY:-/var/tmp/homelab-verify}
 KEEP=(--group-by host --keep-daily 7 --keep-weekly 4 --keep-monthly 6)
+R2_MAX_GB=${R2_MAX_GB:-8} # the free tier is 10 GB
 
 export RESTIC_PASSWORD_FILE=$CONF/password RESTIC_CACHE_DIR=/var/cache/restic RESTIC_PROGRESS_FPS=0.01
 export GOMAXPROCS=2 LC_ALL=C.UTF-8
@@ -48,7 +49,7 @@ r2() ( # restic on R2, in a subshell so the keys stay out of everything else
 
 drop_snapshot() {
 	if mountpoint -q "$MNT"; then umount "$MNT" || umount -l "$MNT"; fi
-	if lvs "$VG/$SNAP" >/dev/null 2>&1; then lvremove -qq -f "$VG/$SNAP"; fi
+	if lvs "$VG/$SNAP" >/dev/null 2>&1; then lvremove -qq -f "$VG/$SNAP" 9>&-; fi
 }
 
 drop_verify() {
@@ -116,10 +117,16 @@ make_readable() { # the Mac pulls this repository as $OWNER; its contents stay e
 	find "$REPO" -type d -exec chmod g+s {} +
 }
 
+# R2 holds only the newest backup, so it does not grow; the history is on arroz and the Mac.
+# The previous one goes only after the new one is fully there.
 copy_to_r2() {
-	RESTIC_FROM_REPOSITORY=$REPO RESTIC_FROM_PASSWORD_FILE=$CONF/password r2 copy &&
-		r2 forget "${KEEP[@]}" --prune &&
-		date +%s >"$STATE/last-r2"
+	local bytes
+	RESTIC_FROM_REPOSITORY=$REPO RESTIC_FROM_PASSWORD_FILE=$CONF/password r2 copy --host arroz latest &&
+		r2 forget --group-by host --keep-last 1 --prune &&
+		date +%s >"$STATE/last-r2" || return 1
+	bytes=$(r2 stats --mode raw-data --json | sed -n 's/.*"total_size":\([0-9]*\).*/\1/p') || return 1
+	echo "R2: $((bytes / 1000000)) MB"
+	[ "$bytes" -lt $((R2_MAX_GB * 1000000000)) ] || problem "O R2 já ocupa $((bytes / 1000000000)) GB dos 10 grátis."
 }
 
 cmd_run() {
@@ -133,7 +140,7 @@ cmd_run() {
 	dump_all
 
 	# One instant for every file and database: ext4 is frozen for the moment this takes.
-	lvcreate -qq -s -n "$SNAP" -L "$SNAP_SIZE" "$VG/$LV"
+	lvcreate -qq -s -n "$SNAP" -L "$SNAP_SIZE" "$VG/$LV" 9>&-
 	mount -o ro "/dev/$VG/$SNAP" "$MNT"
 
 	roots=("${HOMELAB#/}" var/lib/docker/volumes etc "${DUMPS#/}")

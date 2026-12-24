@@ -5,7 +5,7 @@ Every night at 03:00 UTC, with every service still running:
 1. **Dumps.** `pg_dumpall`, `mariadb-dump` or `mongodump` for each running database container. New ones are found by themselves.
 2. **LVM snapshot.** A frozen view of the disk at one instant, so files and databases match. It takes a second and is removed right after.
 3. **restic** backs up the snapshot: `~/homelab`, the Docker volumes, `/etc` and the dumps, encrypted, only what changed. Kept: 7 daily, 4 weekly, 6 monthly. [`excludes`](excludes) lists the few things that are left out.
-4. **Copies.** `restic copy` to Cloudflare R2, and the Mac pulls the same encrypted repository when it is awake.
+4. **Copies.** The newest backup goes to Cloudflare R2 and replaces the previous one there, so R2 stays near 2 GB; ntfy warns at 8 GB. The Mac pulls the whole encrypted repository, history included, when it is awake.
 
 On the 1st of each month `homelab-backup verify` restores the newest backup (from R2, once it is set up), starts a copy of every database from it with no network, and checks every SQLite file. ntfy reports any failure, and any backup older than 26 hours.
 

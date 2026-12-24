@@ -42,8 +42,6 @@ notify() {
 
 exec 9>.git/auto-deploy.lock
 flock -n 9 || exit 0
-# backup.sh stops every container; do not start any under it.
-! pgrep -f scripts/backup.sh >/dev/null || exit 0
 
 git fetch --quiet origin main
 from=$(git rev-parse HEAD) to=$(git rev-parse origin/main)

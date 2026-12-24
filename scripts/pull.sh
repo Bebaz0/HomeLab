@@ -2,8 +2,7 @@
 # Review, then fast-forward ~/homelab to origin/main. Use this instead of `git pull`.
 #
 # Code in this checkout runs on the host as bebaz, and bebaz is in the docker and
-# sudo groups (root-equivalent): insta-bot every ~5 min, backup.sh nightly, and
-# any compose Komodo deploys. Hermes can push to GitHub as you, so GitHub cannot
+# sudo groups (root-equivalent): insta-bot every ~5 min, and any compose Komodo deploys. Hermes can push to GitHub as you, so GitHub cannot
 # tell its commits from yours. This pull is where you see them.
 # Never run it, or a plain `git pull`, from a timer.
 # The one exception is auto-deploy.sh, which only applies image tag changes.
