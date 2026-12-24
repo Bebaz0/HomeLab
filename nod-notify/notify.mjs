@@ -178,7 +178,7 @@ http
       if (request.method === 'GET' && path === '/healthz') return send(200, 'ok');
       if (!authorized(request)) return send(401, 'unauthorized');
       if (request.method === 'GET' && path === '/nod-push/key')
-        return send(200, JSON.stringify({ publicKey: vapid.publicKey }), {
+        return send(200, JSON.stringify({ publicKey: vapid.publicKey, debug: process.env.DEBUG_CLIENT === '1' }), {
           'Content-Type': 'application/json',
         });
       if (request.method !== 'POST' || request.headers['x-nod-push'] !== '1')
@@ -186,9 +186,14 @@ http
       let raw = '';
       for await (const chunk of request) {
         raw += chunk;
-        if (raw.length > 8192) return send(413, 'too large');
+        if (raw.length > 262144) return send(413, 'too large');
       }
       const body = raw ? JSON.parse(raw) : {};
+      if (path === '/nod-push/debug' && process.env.DEBUG_CLIENT === '1') {
+        for (const line of (Array.isArray(body.lines) ? body.lines : []).slice(0, 400))
+          console.log('DEBUG', String(line).slice(0, 500));
+        return send(204);
+      }
       if (path === '/nod-push/presence') {
         lastVisibleAt = body.visible ? Date.now() : 0;
         return send(204);
