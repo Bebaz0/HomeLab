@@ -1,0 +1,39 @@
+# Push notifications. Runs on the Pi so that it still works when arroz is down.
+services:
+  ntfy:
+    image: binwiederhier/ntfy:v2.38.4
+    container_name: ntfy
+    restart: unless-stopped
+    command: serve
+    user: "1000:1000"   # owns ./data
+    environment:
+      TZ: Europe/Lisbon
+      # must be exactly the URL the iPhone subscribes to: ntfy.sh gets its hash
+      NTFY_BASE_URL: https://${TS_HOST}
+      # iOS instant delivery: ntfy.sh gets the topic hash and message id, never the text
+      NTFY_UPSTREAM_BASE_URL: https://ntfy.sh
+      NTFY_BEHIND_PROXY: "true"
+      NTFY_CACHE_FILE: /var/lib/ntfy/cache.db
+      NTFY_AUTH_FILE: /var/lib/ntfy/auth.db
+      NTFY_AUTH_DEFAULT_ACCESS: deny-all
+      NTFY_ENABLE_LOGIN: "true"
+    volumes:
+      - ./data:/var/lib/ntfy
+    # The tailnet's DNS server is AdGuard on arroz. Without these, arroz going down
+    # would also stop ntfy from reaching ntfy.sh, just when the alert matters.
+    dns: [1.1.1.1, 9.9.9.9]
+    ports:
+      - "127.0.0.1:2586:80"   # published by `tailscale serve`, see ../README.md
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --tries=1 -O - http://localhost:80/v1/health | grep -q true"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    security_opt: ["no-new-privileges:true"]
+    networks:
+      - homelab
+
+networks:
+  homelab:
+    external: true

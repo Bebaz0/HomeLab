@@ -1,0 +1,20 @@
+# Watches arroz from the outside. Sends alerts to http://ntfy (same network), so
+# they do not depend on DNS or Tailscale.
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:2.5.13
+    container_name: uptime-kuma
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Lisbon
+    volumes:
+      - ./data:/app/data
+    ports:
+      - "127.0.0.1:3001:3001"   # published by `tailscale serve`, see ../README.md
+    security_opt: ["no-new-privileges:true"]
+    networks:
+      - homelab
+
+networks:
+  homelab:
+    external: true
