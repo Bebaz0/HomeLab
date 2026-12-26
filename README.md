@@ -46,7 +46,7 @@ I add another old laptop only when these two can't keep up.
 
 ## How it works
 
-- **Access:** at home, AdGuard resolves the `*.homelab` names and Caddy sends each one to its service. Services that need HTTPS get a port on arroz's Tailscale hostname. The Pi publishes its own with `tailscale serve`.
+- **Access:** at home, AdGuard resolves the `*.homelab` names and Caddy sends each one to its service. Services that need HTTPS get a port on arroz's Tailscale hostname. The Pi has its own Caddy, with names on our own domain (`kuma.<domain>`) that only resolve inside the tailnet.
 - **Public internet:** only my portfolio, [afonsolima.dev](https://afonsolima.dev), is public. It runs on arroz behind a Cloudflare Tunnel.
 - **Databases:** almost all of them sit on a private network that only their own stack can reach. The exception is RomM's.
 - **Updates:** when I merge a change that only bumps image versions, arroz [deploys it](scripts/auto-deploy.sh) within minutes. I review anything else by hand with [`pull.sh`](scripts/pull.sh).
