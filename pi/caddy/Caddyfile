@@ -10,6 +10,9 @@
 
 # ntfy keeps its Tailscale name. Caddy gets this certificate from tailscaled.
 {$TS_HOST} {
+	tls {
+		get_certificate tailscale
+	}
 	reverse_proxy ntfy:80
 }
 
