@@ -176,11 +176,15 @@
 
     - ntfy:
         icon: ntfy.svg
-        href: https://{{HOMEPAGE_VAR_TS_HOST}}:8451
-        description: Notificações push
-        siteMonitor: http://ntfy:80/v1/health
-        server: local
-        container: ntfy
+        href: https://{{HOMEPAGE_VAR_PI_HOST}}
+        description: Notificações push (no Pi)
+        siteMonitor: https://{{HOMEPAGE_VAR_PI_HOST}}/v1/health
+
+    - Uptime Kuma:
+        icon: uptime-kuma.svg
+        href: https://{{HOMEPAGE_VAR_PI_HOST}}:8443
+        description: Vigia o arroz a partir do Pi
+        siteMonitor: https://{{HOMEPAGE_VAR_PI_HOST}}:8443
 
     - Your Spotify:
         icon: your-spotify.png

@@ -59,7 +59,7 @@ The idea is to give old laptops a second life as servers, and to add the next on
 | | [Paperless-ngx](https://docs.paperless-ngx.com) | Scans, OCRs and indexes every paper document |
 | | [Obsidian LiveSync](https://github.com/vrtmrz/obsidian-livesync) | CouchDB backend syncing my Obsidian vault across devices |
 | | [Nod](https://nod.n8n.io) | n8n's personal agent, on my Claude plan, [with a few changes of mine](#-nod-with-my-changes) |
-| | [ntfy](https://ntfy.sh) | Push notifications to my phone, [setup](ntfy/setup-users.sh) |
+| | [ntfy](https://ntfy.sh) | Push notifications to my phone, [setup](pi/ntfy/setup-users.sh), runs on the Pi |
 | | **[PR Review](prreview/)** ⭐ | *Custom:* static-analysis bot for my GitHub PRs |
 | **Fun** | [Your Spotify](https://github.com/Yooooomi/your_spotify) | Spotify Wrapped, but all year round |
 | | [RomM](https://romm.app) | Retro game library that plays in the browser |
