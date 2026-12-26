@@ -1,0 +1,37 @@
+{
+	# `tailscale serve` passes tailnet port 443 here untouched, so Caddy does the TLS.
+	https_port 4443
+	auto_https disable_redirects
+	admin off
+	servers {
+		protocols h1 h2
+	}
+}
+
+# ntfy keeps its Tailscale name. Caddy gets this certificate from tailscaled.
+{$TS_HOST} {
+	reverse_proxy ntfy:80
+}
+
+# One wildcard certificate, so service names stay out of the public certificate logs.
+*.{$DOMAIN} {
+	tls {
+		dns cloudflare {env.CF_API_TOKEN}
+		# ask public DNS, not AdGuard, whether the challenge record is there
+		resolvers 1.1.1.1 9.9.9.9
+	}
+
+	@kuma host kuma.{$DOMAIN}
+	handle @kuma {
+		reverse_proxy uptime-kuma:3001
+	}
+
+	@adguard host adguard-pi.{$DOMAIN}
+	handle @adguard {
+		reverse_proxy adguard:80
+	}
+
+	handle {
+		abort
+	}
+}
