@@ -16,7 +16,9 @@ data/
 *.sqlite*
 *.log
 adguard/conf/
+pi/adguard/conf/
 adguard/work/
+pi/adguard/work/
 home-assistant/config/
 homepage/config/logs/
 komodo/data

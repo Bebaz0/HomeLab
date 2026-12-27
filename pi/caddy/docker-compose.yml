@@ -1,0 +1,27 @@
+services:
+  caddy:
+    build: .
+    image: caddy-cloudflare:2.11.9
+    container_name: caddy
+    restart: unless-stopped
+    user: "1000:1000"   # tailscaled gives this user certificates, see ../README.md
+    env_file: .env
+    command: caddy run --config /etc/caddy/conf/Caddyfile --adapter caddyfile
+    environment:
+      XDG_DATA_HOME: /data
+      XDG_CONFIG_HOME: /data/config
+    dns: [1.1.1.1, 9.9.9.9]   # keep renewing certificates when arroz is down
+    ports:
+      - "127.0.0.1:4443:4443"   # published by `tailscale serve`, see ../README.md
+    volumes:
+      # whole dirs, not files: a file bind mount goes stale when the file is replaced
+      - .:/etc/caddy/conf:ro
+      - ./data:/data
+      - /var/run/tailscale:/var/run/tailscale
+    security_opt: ["no-new-privileges:true"]
+    networks:
+      - homelab
+
+networks:
+  homelab:
+    external: true

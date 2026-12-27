@@ -1,0 +1,19 @@
+# Spare DNS server with a copy of arroz's settings. Not in Tailscale's DNS list:
+# that has to wait until the Pi is always on.
+services:
+  adguard:
+    image: adguard/adguardhome:v0.107.80   # same version as arroz, the config is copied from there
+    container_name: adguard
+    restart: unless-stopped
+    ports:
+      - "53:53/udp"
+      - "53:53/tcp"
+    volumes:
+      - ./work:/opt/adguardhome/work
+      - ./conf:/opt/adguardhome/conf
+    networks:
+      - homelab
+
+networks:
+  homelab:
+    external: true
