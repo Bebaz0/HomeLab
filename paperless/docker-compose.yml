@@ -8,7 +8,7 @@ services:
     networks: [internal]
 
   db:
-    image: docker.io/library/postgres:18      # fixa no minor atual
+    image: docker.io/library/postgres:19      # fixa no minor atual
     container_name: paperless-db
     restart: unless-stopped
     volumes:
