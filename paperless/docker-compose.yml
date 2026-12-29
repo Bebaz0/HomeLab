@@ -33,7 +33,10 @@ services:
       PAPERLESS_REDIS: redis://broker:6379
       PAPERLESS_DBHOST: db
       PAPERLESS_DBENGINE: postgresql
-      PAPERLESS_URL: http://paperless.homelab
+      PAPERLESS_URL: https://paperless.${DOMAIN}
+      # the old address still works
+      PAPERLESS_ALLOWED_HOSTS: paperless.homelab,paperless   # the second is for the Homepage check
+      PAPERLESS_CSRF_TRUSTED_ORIGINS: http://paperless.homelab
       PAPERLESS_TIME_ZONE: Europe/Lisbon
       PAPERLESS_OCR_LANGUAGES: por        # instala o pacote de PT no arranque
       PAPERLESS_OCR_LANGUAGE: por+eng

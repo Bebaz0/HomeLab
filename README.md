@@ -46,7 +46,7 @@ I add another old laptop only when these two can't keep up.
 
 ## How it works
 
-- **Access:** at home, AdGuard resolves the `*.homelab` names and Caddy sends each one to its service. Services that need HTTPS get a port on arroz's Tailscale hostname. The Pi has its own Caddy, with names on our own domain (`kuma.<domain>`) that only resolve inside the tailnet.
+- **Access:** every service has a plain HTTPS address on my domain, like `romm.<domain>`. The names only resolve inside the tailnet: AdGuard answers with the machine's Tailscale address, and the Caddy there sends each name to its service. The older `*.homelab` names and the ports on arroz's Tailscale hostname still work.
 - **Public internet:** only my portfolio, [afonsolima.dev](https://afonsolima.dev), is public. It runs on arroz behind a Cloudflare Tunnel.
 - **Databases:** almost all of them sit on a private network that only their own stack can reach. The exception is RomM's.
 - **Updates:** when I merge a change that only bumps image versions, arroz [deploys it](scripts/auto-deploy.sh) within minutes. I review anything else by hand with [`pull.sh`](scripts/pull.sh).
@@ -79,4 +79,4 @@ docker compose up -d
 
 Passwords, tokens and hostnames go in `.env`, which is not in the repo.
 
-For HTTPS on arroz, put the certificate from `tailscale cert <host>` in `/etc/caddy/certs/` and set `TS_HOST` in `caddy/.env`. The Pi has [its own steps](pi/README.md).
+Caddy gets a wildcard certificate for the domain by itself, with the Cloudflare token in `caddy/.env`. The older addresses with a port use the certificate from `tailscale cert <host>`, in `/etc/caddy/certs/`. The Pi has [its own steps](pi/README.md).

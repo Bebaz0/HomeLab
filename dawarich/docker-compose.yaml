@@ -65,7 +65,7 @@ services:
       DATABASE_USERNAME: dawarich
       DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
       DATABASE_NAME: dawarich_production
-      APPLICATION_HOSTS: "${TS_HOST},localhost,127.0.0.1,::1"
+      APPLICATION_HOSTS: "${TS_HOST},dawarich.${DOMAIN},localhost,127.0.0.1,::1"
       APPLICATION_PROTOCOL: https
       TIME_ZONE: Europe/Lisbon
       DISTANCE_UNIT: km

@@ -1,5 +1,4 @@
-# Spare DNS server with a copy of arroz's settings. Not in Tailscale's DNS list:
-# that has to wait until the Pi is always on.
+# Second DNS server of the tailnet, with a copy of arroz's settings.
 services:
   adguard:
     image: adguard/adguardhome:v0.107.80   # same version as arroz, the config is copied from there

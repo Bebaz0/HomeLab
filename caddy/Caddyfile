@@ -1,5 +1,6 @@
 {
-    auto_https off
+    # certificates yes, port 80 redirects no: the *.homelab names are plain HTTP
+    auto_https disable_redirects
     # ponytail: h3 advertised on 8443-8446 but docker only publishes TCP -> browsers stall on QUIC. Publish those ports /udp if h3 is ever wanted.
     servers {
         protocols h1 h2
@@ -145,4 +146,64 @@ paperless.homelab:80 {
         max_size 200MB
     }
     reverse_proxy paperless:8000
+}
+
+# Our own domain. The names only resolve inside the tailnet (AdGuard rewrites), and
+# one wildcard certificate keeps them out of the public certificate logs.
+(site) {
+	@{args[0]} host {args[0]}.{$DOMAIN}
+	handle @{args[0]} {
+		reverse_proxy {args[1]}
+	}
+}
+
+*.{$DOMAIN} {
+	tls {
+		dns cloudflare {env.CF_API_TOKEN}
+		# ask public DNS, not AdGuard, whether the challenge record is there
+		resolvers 1.1.1.1 9.9.9.9
+	}
+
+	import site adguard adguard:80
+	import site convert convertx:3000
+	import site dash homepage:3000
+	import site dawarich dawarich_app:3000
+	import site excalidraw excalidraw:80
+	import site kitchen kitchenowl:8080
+	import site komodo komodo-core:9120
+	import site netdata netdata:19999
+	import site obsidian couchdb:5984
+	import site paperless paperless:8000
+	import site pdf stirling-pdf:8080
+	import site prreview prreview-web:80
+	import site romm romm:8080
+	import site sparky sparkyfitness-frontend:80
+	import site vault vaultwarden:80
+	import site wud wud:3000
+
+	@insta-bot host insta-bot.{$DOMAIN}
+	handle @insta-bot {
+		basic_auth {
+			{$INSTA_BOT_PANEL_USER} {$INSTA_BOT_PANEL_HASH}
+		}
+		reverse_proxy 172.17.0.1:8091
+	}
+
+	# Nod only accepts the Host and Origin in NOD_PUBLIC_URL, still the :8452 address.
+	@nod host nod.{$DOMAIN}
+	handle @nod {
+		handle /nod-push/* {
+			reverse_proxy nod-notify:8080
+		}
+		handle {
+			reverse_proxy agent-gw:4310 {
+				header_up Host {$TS_HOST}:8452
+				header_up Origin ^https://nod\.{$DOMAIN}$ https://{$TS_HOST}:8452
+			}
+		}
+	}
+
+	handle {
+		abort
+	}
 }
