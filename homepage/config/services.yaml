@@ -182,9 +182,9 @@
 
     - Uptime Kuma:
         icon: uptime-kuma.svg
-        href: https://{{HOMEPAGE_VAR_PI_HOST}}:8443
+        href: https://kuma.{{HOMEPAGE_VAR_DOMAIN}}
         description: Vigia o arroz a partir do Pi
-        siteMonitor: https://{{HOMEPAGE_VAR_PI_HOST}}:8443
+        siteMonitor: https://kuma.{{HOMEPAGE_VAR_DOMAIN}}
 
     - Your Spotify:
         icon: your-spotify.png
