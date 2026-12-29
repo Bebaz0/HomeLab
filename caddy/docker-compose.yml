@@ -1,14 +1,16 @@
 services:
   caddy:
-    image: caddy:alpine
+    build: ../pi/caddy   # Caddy with the Cloudflare DNS module, same as on the Pi
+    image: caddy-cloudflare:2.11.9
     container_name: caddy
     labels:
-      - wud.watch.digest=true
+      - wud.watch=false   # built here: the versions are in ../pi/caddy/Dockerfile
     restart: unless-stopped
     env_file: .env
     command: caddy run --config /etc/caddy/conf/Caddyfile --adapter caddyfile
     ports:
       - "80:80"
+      - "443:443"
       - "8443:8443"
       - "8444:8444"
       - "8445:8445"

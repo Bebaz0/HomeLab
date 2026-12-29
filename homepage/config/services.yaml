@@ -2,7 +2,7 @@
 #
 #   - Nome:
 #       icon: nome.svg          # dashboard-icons, ou mdi-<icone>, ou ficheiro em config/images
-#       href: http://x.homelab  # link do utilizador
+#       href: https://x.{{HOMEPAGE_VAR_DOMAIN}}  # link do utilizador
 #       description: uma linha
 #       siteMonitor: http://container:porta   # ping interno, marca UP/DOWN
 #       server: local
@@ -16,7 +16,7 @@
 - Infraestrutura:
     - AdGuard Home:
         icon: adguard-home.svg
-        href: http://adguard.homelab
+        href: https://adguard.{{HOMEPAGE_VAR_DOMAIN}}
         description: DNS e bloqueio
         siteMonitor: http://adguard:80
         server: local
@@ -29,7 +29,7 @@
 
     - Netdata:
         icon: netdata.svg
-        href: http://netdata.homelab
+        href: https://netdata.{{HOMEPAGE_VAR_DOMAIN}}
         description: Métricas do host
         siteMonitor: http://netdata:19999
         server: local
@@ -40,7 +40,7 @@
 
     - WUD:
         icon: mdi-package-up
-        href: http://wud.homelab
+        href: https://wud.{{HOMEPAGE_VAR_DOMAIN}}
         description: Updates das imagens
         siteMonitor: http://wud:3000
         server: local
@@ -53,7 +53,7 @@
 
     - Komodo:
         icon: komodo.svg
-        href: http://komodo.homelab
+        href: https://komodo.{{HOMEPAGE_VAR_DOMAIN}}
         description: Gestão de stacks e servidores
         siteMonitor: http://komodo-core:9120
         server: local
@@ -68,7 +68,7 @@
 - Família:
     - KitchenOwl:
         icon: kitchenowl.svg
-        href: https://{{HOMEPAGE_VAR_TS_HOST}}:8449
+        href: https://kitchen.{{HOMEPAGE_VAR_DOMAIN}}
         description: Lista de compras e receitas
         siteMonitor: http://kitchenowl:8080
         server: local
@@ -77,14 +77,14 @@
 
     - Dawarich:
         icon: dawarich.png
-        href: https://{{HOMEPAGE_VAR_TS_HOST}}:8445
+        href: https://dawarich.{{HOMEPAGE_VAR_DOMAIN}}
         description: Histórico de localização
         server: local
         container: dawarich_app
 
     - SparkyFitness:
         icon: mdi-dumbbell
-        href: https://{{HOMEPAGE_VAR_TS_HOST}}:8443
+        href: https://sparky.{{HOMEPAGE_VAR_DOMAIN}}
         description: Nutrição e treino
         siteMonitor: http://sparkyfitness-frontend:80
         server: local
@@ -97,7 +97,7 @@
 - Produtividade:
     - ConvertX:
         icon: convertx.png
-        href: http://convert.homelab
+        href: https://convert.{{HOMEPAGE_VAR_DOMAIN}}
         description: Conversor de ficheiros
         siteMonitor: http://convertx:3000
         server: local
@@ -105,7 +105,7 @@
 
     - StirlingPDF:
         icon: stirling-pdf.png
-        href: http://pdf.homelab
+        href: https://pdf.{{HOMEPAGE_VAR_DOMAIN}}
         description: Manipulação de PDFs
         siteMonitor: http://stirling-pdf:8080
         server: local
@@ -113,7 +113,7 @@
 
     - PR Review:
         icon: mdi-source-pull
-        href: http://prreview.homelab
+        href: https://prreview.{{HOMEPAGE_VAR_DOMAIN}}
         description: Análise estática dos PRs
         siteMonitor: http://prreview-web:80
         server: local
@@ -122,7 +122,7 @@
 
     - Excalidraw:
         icon: excalidraw.png
-        href: http://excalidraw.homelab
+        href: https://excalidraw.{{HOMEPAGE_VAR_DOMAIN}}
         description: Quadro branco e diagramas
         siteMonitor: http://excalidraw:80
         server: local
@@ -130,7 +130,7 @@
   
     - Obsidian Sync:
         icon: obsidian.png
-        href: https://{{HOMEPAGE_VAR_TS_HOST}}:8450/_utils/
+        href: https://obsidian.{{HOMEPAGE_VAR_DOMAIN}}/_utils/
         description: CouchDB · Self-hosted LiveSync
         siteMonitor: http://couchdb:5984/_up
         server: local
@@ -138,7 +138,7 @@
 
     - Paperless:
         icon: paperless-ngx.svg
-        href: http://paperless.homelab
+        href: https://paperless.{{HOMEPAGE_VAR_DOMAIN}}
         description: Arquivo de documentos com OCR
         siteMonitor: http://paperless:8000
         server: local
@@ -152,7 +152,7 @@
 - Serviços:
     - Vaultwarden:
         icon: vaultwarden.svg
-        href: https://{{HOMEPAGE_VAR_TS_HOST}}:8444
+        href: https://vault.{{HOMEPAGE_VAR_DOMAIN}}
         description: Gestor de passwords
         siteMonitor: http://vaultwarden:80
         server: local
@@ -160,7 +160,7 @@
 
     - Nod:
         icon: mdi-robot-happy-outline
-        href: https://{{HOMEPAGE_VAR_TS_HOST}}:8452
+        href: https://nod.{{HOMEPAGE_VAR_DOMAIN}}
         description: Agente pessoal (subscrição Claude)
         # sem siteMonitor: o Nod responde 403 a qualquer Host que não seja o do
         # NOD_PUBLIC_URL; o estado vem do healthcheck do contentor
@@ -198,7 +198,7 @@
 - Entretenimento:
     - RomM:
         icon: romm.svg
-        href: https://{{HOMEPAGE_VAR_TS_HOST}}:8448
+        href: https://romm.{{HOMEPAGE_VAR_DOMAIN}}
         description: Biblioteca de jogos retro
         siteMonitor: http://romm:8080
         server: local
@@ -209,7 +209,7 @@
 
     - Insta-bot:
         icon: instagram.svg
-        href: http://insta-bot.homelab
+        href: https://insta-bot.{{HOMEPAGE_VAR_DOMAIN}}
         description: Convocatórias de LoL no Instagram
         siteMonitor: http://172.17.0.1:8091/api/status
         # sem container: corre no host como serviço systemd do bebaz
