@@ -6,7 +6,8 @@ set -euo pipefail
 cd "$(dirname "$0")"
 image=$(docker inspect -f '{{.Config.Image}}' adguard)
 tmp=$(mktemp -d)
-trap 'sudo rm -rf "$tmp"' EXIT
+# whatever fails, leave AdGuard running (starting it twice does nothing)
+trap 'docker start adguard >/dev/null; sudo rm -rf "$tmp"' EXIT
 
 head -c 1000000 >"$tmp/new.yaml"
 grep -q '^schema_version:' "$tmp/new.yaml"   # the last lines arrived
