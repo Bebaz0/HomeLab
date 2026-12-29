@@ -79,4 +79,4 @@ docker compose up -d
 
 Passwords, tokens and hostnames go in `.env`, which is not in the repo.
 
-Caddy gets a wildcard certificate for the domain by itself, with the Cloudflare token in `caddy/.env`. The older addresses with a port use the certificate from `tailscale cert <host>`, in `/etc/caddy/certs/`. The Pi has [its own steps](pi/README.md).
+Caddy gets a wildcard certificate for the domain by itself, with the Cloudflare token in `caddy/.env`. For the older addresses with a port, set `TS_HOST` to arroz's Tailscale name: Caddy gets that certificate from Tailscale, and renews it too. The Pi has [its own steps](pi/README.md).

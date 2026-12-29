@@ -26,7 +26,8 @@ services:
       - .:/etc/caddy/conf:ro
       - caddydata:/data
       - caddyconfig:/config
-      - /etc/caddy/certs:/etc/caddy/certs:ro
+      # whole dir: the socket is a new file every time tailscaled restarts
+      - /var/run/tailscale:/var/run/tailscale
     # Not on the `agent` network: that would hand the agent every *.homelab site.
     # Nod's web UI goes through agent-gw.
     networks: [homelab]

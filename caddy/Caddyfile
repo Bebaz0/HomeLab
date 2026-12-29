@@ -7,9 +7,12 @@
     }
 }
 
-# Tailnet cert from `tailscale cert`, mounted from /etc/caddy/certs. TS_HOST lives in .env.
+# The addresses with a port, on arroz's Tailscale name. Caddy asks tailscaled for
+# this certificate, which also renews it. TS_HOST lives in .env.
 (ts) {
-	tls /etc/caddy/certs/{$TS_HOST}.crt /etc/caddy/certs/{$TS_HOST}.key
+	tls {
+		get_certificate tailscale
+	}
 }
 
 netdata.homelab:80 {
