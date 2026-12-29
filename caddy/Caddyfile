@@ -122,6 +122,12 @@ insta-bot.homelab:80 {
 	reverse_proxy 172.17.0.1:8091
 }
 
+# ntfy (push notifications): Tailscale HTTPS only, the URL must match NTFY_BASE_URL.
+{$TS_HOST}:8451 {
+	import ts
+	reverse_proxy ntfy:80
+}
+
 # Nod (personal agent, ../nod): Tailscale HTTPS only, via agent-gw (this Caddy stays off the agent network).
 {$TS_HOST}:8452 {
 	import ts

@@ -1,6 +1,6 @@
 # pi
 
-Stacks that run on the Raspberry Pi 5, not on arroz. The Pi is not always on, so nothing on arroz depends on it.
+Stacks that run on the Raspberry Pi 5, not on arroz. The Pi is always on, and arroz sends its alerts through it.
 
 | Stack | Address (tailnet only) |
 |---|---|
