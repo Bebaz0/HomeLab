@@ -9,7 +9,9 @@ Each service is a Docker Compose stack in its own folder. I reach them on the ho
 | Name | Hardware | Runs |
 |---|---|---|
 | arroz | Old laptop, Ubuntu Server LTS | Almost everything (the folders at the root of this repo) |
-| pi | Raspberry Pi 5, 8 GB | Uptime Kuma and ntfy, which have to work when arroz is down (the [`pi/`](pi/) folder) |
+| pi | Raspberry Pi 5, 8 GB, running from an SD card | Uptime Kuma, a second AdGuard and a second ntfy (the [`pi/`](pi/) folder) |
+
+Both are always on.
 
 I add another old laptop only when these two can't keep up.
 
@@ -18,7 +20,7 @@ I add another old laptop only when these two can't keep up.
 | Service | What I use it for |
 |---|---|
 | **Infrastructure** | |
-| [AdGuard Home](https://github.com/AdguardTeam/AdGuardHome) | DNS, ad blocking and the local `*.homelab` names |
+| [AdGuard Home](https://github.com/AdguardTeam/AdGuardHome) | DNS and ad blocking, on both machines |
 | [Caddy](https://caddyserver.com) | Reverse proxy |
 | [Homepage](https://gethomepage.dev) | Dashboard |
 | [Komodo](https://komo.do) | Managing the stacks |
@@ -46,12 +48,13 @@ I add another old laptop only when these two can't keep up.
 
 ## How it works
 
-- **Access:** every service has a plain HTTPS address on my domain, like `romm.<domain>`. The names only resolve inside the tailnet: AdGuard answers with the machine's Tailscale address, and the Caddy there sends each name to its service. The older `*.homelab` names and the ports on arroz's Tailscale hostname still work.
+- **Access:** almost every service has a plain HTTPS address on my domain, like `romm.<domain>`: 18 on arroz and 2 on the Pi. The names only resolve inside the tailnet: AdGuard answers with the machine's Tailscale address, and the Caddy there sends each name to its service. The older `*.homelab` names and the ports on arroz's Tailscale hostname still work.
+- **DNS:** the tailnet has two DNS servers, AdGuard on arroz and AdGuard on the Pi, so names still resolve when arroz is down. I only change settings on arroz, and [a script](scripts/adguard-sync.sh) copies them to the Pi.
 - **Public internet:** only my portfolio, [afonsolima.dev](https://afonsolima.dev), is public. It runs on arroz behind a Cloudflare Tunnel.
 - **Databases:** almost all of them sit on a private network that only their own stack can reach. The exception is RomM's.
 - **Updates:** when I merge a change that only bumps image versions, arroz [deploys it](scripts/auto-deploy.sh) within minutes. I review anything else by hand with [`pull.sh`](scripts/pull.sh).
 - **Backups:** [every night](scripts/backup/), without stopping any service. Copies go to Cloudflare R2 and to an external SSD, and a restore is tested every month.
-- **Alerts:** ntfy tells me about overload, crashed containers and failed backups.
+- **Alerts:** ntfy on arroz tells me about overload, crashed containers and failed backups.
 
 ## Things I wrote
 
