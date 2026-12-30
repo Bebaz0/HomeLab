@@ -16,17 +16,17 @@ Build `bago-server` and `bago-screen` on another machine, for ARM64 Debian trixi
 ```bash
 sudo apt install --no-install-recommends labwc wlr-randr chromium squeekboard wtype adwaita-icon-theme librsvg2-common libglib2.0-bin gsettings-desktop-schemas
 
-cd ~/homelab/pi/bago   # fill in the first three copies, git ignores all of them
+cd ~/homelab/pi/bago   # fill in the copies, git ignores them
 cp bago.env.example bago.env
 cp dashboard/templates/servicos.yaml.example dashboard/templates/servicos.yaml
 install -m 600 dashboard/secrets.env.example dashboard/secrets.env
-cp dashboard/images/salao-da-mare.gif dashboard/images/cena.gif
+cp dashboard/templates/cena.yaml.example dashboard/templates/cena.yaml
 
 sudo cp systemd/*.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now bago-server bago-screen
 ```
 
-The picture on the first page is `dashboard/images/cena.gif`. Any image or GIF can take its place, best at 505x278, and it stays out of git.
+The picture on the first page is the `image` line of `dashboard/templates/cena.yaml`: a file, or the direct link of an image or GIF up to 10 MB.
 
 To close the dashboard, `sudo systemctl stop bago-screen`. To see what went wrong, `journalctl -u bago-server -u bago-screen`.

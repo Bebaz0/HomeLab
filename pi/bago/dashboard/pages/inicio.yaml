@@ -1,9 +1,8 @@
 name: Início
 icon: home
 widgets:
-  - widget: image
+  - template: cena # o link do GIF está em templates/cena.yaml
     size: 5x5
-    image: images/cena.gif # fica fora do git, ver o README. O cartão tem 505x278
 
   - template: clock/stacked
     size: 3x5
