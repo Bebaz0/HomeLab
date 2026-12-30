@@ -14,7 +14,7 @@ const env = (name, fallback) => {
 const NOD_URL = env('NOD_URL').replace(/\/$/, ''); // ex.: http://nod-server:3000
 const NOD_HOST = process.env.NOD_HOST || ''; // Host que o Nod aceita (NOD_PUBLIC_URL)
 const NOD_TOKEN = env('NOD_AUTH_TOKEN');
-const NTFY_URL = process.env.NTFY_URL || ''; // ex.: http://ntfy:80/nod (alternativa)
+const NTFY_URL = process.env.NTFY_URL || ''; // ex.: https://pi.example.ts.net/nod (alternativa)
 const NTFY_TOKEN = process.env.NTFY_TOKEN || '';
 const CLICK_URL = process.env.CLICK_URL || '';
 const PREVIEW_CHARS = Number(process.env.PREVIEW_CHARS || 240);
@@ -66,7 +66,7 @@ function preview(text) {
 }
 
 async function pushNtfy({ title, body, priority = 3, tags = [] }) {
-  // Publicação em JSON (aceita UTF-8 no título); NTFY_URL = http://ntfy:80/<tópico>
+  // Publicação em JSON (aceita UTF-8 no título); NTFY_URL = https://<servidor>/<tópico>
   const url = new URL(NTFY_URL);
   const topic = url.pathname.replace(/^\/+|\/+$/g, '');
   const response = await fetch(url.origin + '/', {

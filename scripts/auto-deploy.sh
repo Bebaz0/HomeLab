@@ -35,8 +35,10 @@ if [ "${1:-}" = --check ]; then tag_only "$2" "$3"; exit; fi
 
 notify() {
 	echo "$(date -Is) $1"
-	NTFY_TOKEN=$(sed -n 's/^NTFY_NOD_TOKEN=//p' ntfy/.env) \
-		docker exec -e NTFY_TOKEN ntfy ntfy publish --quiet --title "Deploy arroz" http://localhost:80/nod "$1" >/dev/null ||
+	# the header goes through stdin, so the token never shows up in ps
+	sed -n 's/^NTFY_NOD_TOKEN=\(.*\)/header = "Authorization: Bearer \1"/p' ntfy/.env |
+		curl -fsS -m 20 --retry 3 --retry-all-errors -o /dev/null -K - -H "Title: Deploy arroz" --data-raw "$1" \
+			"$(sed -n 's/^NTFY_NOD_URL=//p' ntfy/.env)/nod" ||
 		echo "ntfy failed" >&2
 }
 

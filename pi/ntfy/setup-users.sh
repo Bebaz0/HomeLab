@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Run once. Asks for your password (for the iPhone app and the web UI), then
-# creates `nod`, which can only publish to the topic `nod`; its token goes to .env.
+# creates `nod`, which can only publish to the topic `nod`; its token goes to .env
+# (copy it to ntfy/.env on arroz too).
 set -euo pipefail
 cd "$(dirname "$0")"
 grep -q "^NTFY_NOD_TOKEN=." .env && { echo "Already set up (.env has NTFY_NOD_TOKEN)."; exit 0; }
@@ -14,6 +15,6 @@ token=$(docker exec ntfy ntfy token add --label=nod-notify nod 2>&1 | grep -o "t
 echo "NTFY_NOD_TOKEN=$token" >> .env
 
 # check: the token publishes to `nod` and nowhere else
-url="https://$(sed -n "s/^TS_HOST=//p" .env):8451"
+url="https://$(sed -n "s/^TS_HOST=//p" .env)"
 code() { curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer $token" -d "ntfy is ready" "$url/$1"; }
 [ "$(code nod)" = 200 ] && [ "$(code other)" = 403 ] && echo "OK: test message sent to $url/nod"

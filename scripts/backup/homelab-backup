@@ -33,10 +33,11 @@ problems=()
 problem() { echo "PROBLEM: $1" >&2; problems+=("$1"); }
 
 notify() { # title message
-	local token
-	token=$(sed -n 's/^NTFY_NOD_TOKEN=//p' "$HOMELAB/ntfy/.env") || true
-	NTFY_TOKEN=$token docker exec -e NTFY_TOKEN ntfy ntfy publish --quiet --priority urgent \
-		--tags rotating_light --title "$1" http://localhost:80/nod "$2" >/dev/null || echo "ntfy failed" >&2
+	# the header goes through stdin, so the token never shows up in ps
+	sed -n 's/^NTFY_NOD_TOKEN=\(.*\)/header = "Authorization: Bearer \1"/p' "$HOMELAB/ntfy/.env" |
+		curl -fsS -m 20 --retry 3 --retry-all-errors -o /dev/null -K - -H "Title: $1" -H "Priority: urgent" \
+			-H "Tags: rotating_light" --data-raw "$2" \
+			"$(sed -n 's/^NTFY_NOD_URL=//p' "$HOMELAB/ntfy/.env")/nod" || echo "ntfy failed" >&2
 }
 
 r2() ( # restic on R2, in a subshell so the keys stay out of everything else
