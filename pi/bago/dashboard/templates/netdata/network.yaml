@@ -1,0 +1,18 @@
+# What a machine watched by Netdata receives and sends, together, and a small line of the últimas 24 hours.
+options:
+  url: The address of Netdata, like http://server:19999
+
+requests:
+  now:
+    url: ${option:url}/api/v3/data?contexts=system.net&after=-10&points=1&group_by=context&aggregation=sum&format=json
+    every: 10s
+  day: # `flip` puts the oldest point first
+    url: ${option:url}/api/v3/data?contexts=system.net&after=-86400&points=48&group_by=context&aggregation=sum&format=json&options=flip
+    every: 5m
+
+widget: numbers
+values:
+  - value: $.now.result.data[0][1]
+    format: bit_rate
+    source_unit: kbit
+    series: $.day.result.data[*][1]

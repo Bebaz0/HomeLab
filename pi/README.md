@@ -8,6 +8,7 @@ Stacks that run on the Raspberry Pi 5, not on arroz. The Pi is not always on, so
 | [Uptime Kuma](uptime-kuma/) | `https://kuma.<domain>` |
 | [AdGuard](adguard/) | `https://adguard-pi.<domain>` |
 | [Caddy](caddy/) | sends each name to its container |
+| [bago](bago/) | the touch screen, without Docker |
 
 ## How a name gets here
 

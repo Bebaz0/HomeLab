@@ -1,0 +1,96 @@
+name: Métricas
+icon: chart
+vars: # o que se pode escolher nesta página, e o valor com que começa
+  metric:
+    value: CPU
+    options: # o nome vai para o ecrã, o resto para os pedidos
+      CPU: contexts=system.cpu&aggregation=sum
+      RAM: contexts=system.ram&dimensions=used&aggregation=sum&options=percentage
+      Temperatura: contexts=system.hw.sensor.temperature.input&aggregation=max
+      Disco: contexts=disk.space&labels=mount_point:/&dimensions=used&aggregation=sum&options=percentage
+  unit:
+    value: "%"
+    options: ["%", °C]
+  period:
+    value: 24 h
+    options: # em segundos
+      1 h: 3600
+      24 h: 86400
+      7 d: 604800
+      30 d: 2592000
+
+widgets:
+  - template: netdata/history
+    title: ${var:metric}
+    size: 9x7
+    position: 4,1
+    picker: period
+    options:
+      url: ${env:NETDATA_URL}
+      query: ${var:metric}
+      unit: ${var:unit}
+      period: ${var:period}
+
+  - template: netdata/metric
+    title: CPU
+    size: 3x2
+    on_touch:
+      set: {metric: CPU, unit: "%"}
+    options:
+      url: ${env:NETDATA_URL}
+      query: contexts=system.cpu&aggregation=sum
+      unit: "%"
+
+  - template: netdata/metric
+    title: RAM
+    size: 3x2
+    on_touch:
+      set: {metric: RAM, unit: "%"}
+    options:
+      url: ${env:NETDATA_URL}
+      query: contexts=system.ram&dimensions=used&aggregation=sum&options=percentage
+      unit: "%"
+
+  - template: netdata/metric
+    title: Temperatura
+    size: 3x2
+    on_touch:
+      set: {metric: Temperatura, unit: °C}
+    options:
+      url: ${env:NETDATA_URL}
+      query: contexts=system.hw.sensor.temperature.input&aggregation=max
+      unit: °C
+
+  - template: netdata/metric
+    title: Disco
+    size: 3x2
+    on_touch:
+      set: {metric: Disco, unit: "%"}
+    options:
+      url: ${env:NETDATA_URL}
+      query: contexts=disk.space&labels=mount_point:/&dimensions=used&aggregation=sum&options=percentage
+      unit: "%"
+
+  - template: netdata/top-memory
+    title: Quem gasta mais
+    size: 3x3
+    options:
+      url: ${env:NETDATA_URL}
+
+  - template: adguard/queries
+    title: DNS
+    size: 3x3
+    options:
+      url: ${env:ADGUARD_URL}
+
+  - template: adguard/blocked
+    title: Bloqueados
+    size: 3x3
+    options:
+      url: ${env:ADGUARD_URL}
+
+  - template: netdata/network
+    title: Rede
+    size: 3x2
+    options:
+      url: ${env:NETDATA_URL}

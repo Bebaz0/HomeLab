@@ -1,0 +1,24 @@
+# One thing that Netdata measures, as a large chart of a period.
+options:
+  url: The address of Netdata, like http://server:19999
+  query: What to ask for, like contexts=system.cpu&aggregation=sum
+  unit: The unit to show, like "%"
+  period: How far back it goes, in seconds, like 86400
+
+requests:
+  now:
+    url: ${option:url}/api/v3/data?${option:query}&after=-10&points=1&group_by=context&format=json
+    every: 10s
+  history: # `flip` puts the oldest point first
+    url: ${option:url}/api/v3/data?${option:query}&after=-${option:period}&points=160&group_by=context&format=json&options=flip
+    every: 1m
+
+widget: chart
+values:
+  - value: $.now.result.data[0][1]
+    unit: ${option:unit}
+    note:
+      value: $.history.view.dimensions.sts.avg[0]
+      text: média {} ${option:unit}
+    series: $.history.result.data[*][1]
+times: $.history.result.data[*][0]

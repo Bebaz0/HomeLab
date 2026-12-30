@@ -1,0 +1,13 @@
+version: 1
+name: Posto de controlo
+theme: linear
+browser: chromium
+widgets:
+  - widget: dock
+    size: 12x2
+    position: 1,11
+pages:
+  - $include: pages/inicio.yaml
+  - $include: pages/metricas.yaml
+  - $include: pages/estado.yaml
+  - $include: pages/servicos.yaml

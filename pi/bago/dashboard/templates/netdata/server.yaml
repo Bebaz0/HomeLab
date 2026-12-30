@@ -1,0 +1,62 @@
+# A machine watched by Netdata: memory, disk, temperature and CPU.
+# A template is a widget in a file of its own. Change the texts here to have them in your language.
+options:
+  url: The address of Netdata, like http://server:19999
+
+detail:
+  value: $.now["system.uptime"].dimensions.uptime.value
+  format: duration
+  text: ligado há {}
+
+requests:
+  now:
+    # Without the filter, Netdata sends every metric it has, more than 1 MB each time.
+    url: ${option:url}/api/v3/allmetrics?format=json&filter=system.uptime%20system.ram%20disk_space./
+    every: 10s
+  ram: # used, cached, buffers and free, which together are all the memory
+    url: ${option:url}/api/v3/data?contexts=system.ram&after=-10&points=1&group_by=context&aggregation=sum&format=json
+    every: 5m
+  cpu:
+    url: ${option:url}/api/v3/data?contexts=system.cpu&after=-10&points=1&group_by=context&aggregation=sum&format=json
+    every: 10s
+  cpu_day:
+    url: ${option:url}/api/v3/data?contexts=system.cpu&after=-86400&points=48&group_by=context&aggregation=sum&format=json
+    every: 5m
+  temp:
+    url: ${option:url}/api/v3/data?contexts=system.hw.sensor.temperature.input&after=-10&points=1&group_by=context&aggregation=max&format=json
+    every: 10s
+  temp_day:
+    url: ${option:url}/api/v3/data?contexts=system.hw.sensor.temperature.input&after=-86400&points=48&time_group=max&group_by=context&aggregation=max&format=json
+    every: 5m
+
+widget: numbers
+values:
+  - label: RAM
+    value: $.now["system.ram"].dimensions.used.value
+    format: bytes
+    source_unit: MiB
+    note:
+      value: $.ram.result.data[0][1]
+      format: bytes
+      source_unit: MiB
+      text: de {}
+  - label: Disco
+    value: $.now["disk_space./"].dimensions.avail.value
+    format: bytes
+    source_unit: GiB
+    note: livres
+    alert: "< 20 GB"
+  - label: Temperatura
+    value: $.temp.result.data[0][1]
+    unit: °C
+    alert: "> 80"
+    note:
+      value: $.temp_day.view.dimensions.sts.max[0]
+      text: máx. {} em 24 h
+  - label: CPU
+    value: $.cpu.result.data[0][1]
+    format: percent
+    note:
+      value: $.cpu_day.view.dimensions.sts.avg[0]
+      format: percent
+      text: média {}

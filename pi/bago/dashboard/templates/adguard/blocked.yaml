@@ -1,0 +1,18 @@
+# How many requests the filters of AdGuard Home blocked, and a small line of when.
+# It covers the period in the statistics settings of AdGuard Home. If yours is not 24 hours, change `detail`.
+# It needs adguard_username and adguard_password in secrets.env.
+options:
+  url: The address of AdGuard Home, like http://server:3000
+
+detail: últimas 24 h
+every: 5m
+request:
+  url: ${option:url}/control/stats
+  username: ${secret:adguard_username}
+  password: ${secret:adguard_password}
+
+widget: numbers
+values:
+  - value: $.num_blocked_filtering
+    format: number
+    series: $.blocked_filtering

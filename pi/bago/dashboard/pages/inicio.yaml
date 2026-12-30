@@ -1,0 +1,44 @@
+name: Início
+icon: home
+widgets:
+  - template: netdata/server
+    title: arroz
+    size: 4x5
+    on_touch: {open: metricas}
+    options:
+      url: ${env:NETDATA_URL}
+
+  - template: servicos
+    title: Serviços
+    size: 4x5
+    on_touch: {open: servicos}
+    max: 5 # os outros contam-se no último quadrado
+
+  - template: komodo/containers
+    title: Contentores
+    size: 4x5
+    on_touch: {open: estado}
+    options:
+      url: ${env:KOMODO_URL}
+
+  - template: uptime-kuma/status
+    title: Disponibilidade
+    size: 4x5
+    on_touch: {open: estado}
+    options:
+      url: ${env:UPTIME_KUMA_URL}
+      page: home
+
+  - template: netdata/top-memory
+    title: Quem gasta mais
+    size: 4x5
+    on_touch: {open: metricas}
+    options:
+      url: ${env:NETDATA_URL}
+
+  - template: adguard/queries
+    title: DNS
+    size: 4x5
+    on_touch: {open: metricas}
+    options:
+      url: ${env:ADGUARD_URL}

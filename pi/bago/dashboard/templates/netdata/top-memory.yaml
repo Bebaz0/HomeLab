@@ -1,0 +1,18 @@
+# The containers that use the most memory on a machine watched by Netdata.
+# It gives them the names they have in Docker. For more of them, change `max` and the size.
+options:
+  url: The address of Netdata, like http://server:19999
+
+detail: RAM
+every: 1m
+request:
+  url: ${option:url}/api/v3/data?contexts=cgroup.mem_usage&dimensions=ram&after=-10&points=1&group_by=label&group_by_label=cgroup_name&aggregation=sum&format=json&options=minify
+
+widget: list
+values:
+  - label: $.result.labels[1:] # the first one is the time
+    value: $.result.data[0][1:]
+    format: bytes
+    source_unit: MiB
+sort: highest_first
+max: 4

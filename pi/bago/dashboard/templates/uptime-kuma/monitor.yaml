@@ -1,0 +1,16 @@
+# How much of the últimas 24 hours a service was up, from a status page of Uptime Kuma.
+options:
+  url: The address of Uptime Kuma, like http://server:3001
+  page: The name of the status page in its address. In /status/home it is home
+  monitor: The number of the monitor, which has to be on that page. In /dashboard/3 it is 3
+
+detail: últimas 24 h
+request:
+  url: ${option:url}/api/status-page/heartbeat/${option:page}
+
+widget: numbers
+values:
+  - value: $.uptimeList["${option:monitor}_24"]
+    format: percent
+    source_unit: fraction
+    alert: "< 99"

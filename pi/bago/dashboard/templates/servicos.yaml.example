@@ -1,0 +1,24 @@
+# A lista de serviços, usada no Início e nos Serviços. Um novo só precisa de uma linha aqui.
+# O Início mostra os primeiros cinco. Copia para servicos.yaml e põe os teus endereços.
+widget: shortcuts
+items:
+  - {title: Nod, icon: "chat", open: "https://nod.example.com"}
+  - {title: Vaultwarden, icon: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/vaultwarden-light.svg", open: "https://vault.example.com"}
+  - {title: KitchenOwl, icon: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/kitchenowl.svg", open: "https://kitchen.example.com"}
+  - {title: Paperless, icon: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/paperless-ngx.svg", open: "https://paperless.example.com"}
+  - {title: RomM, icon: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/romm.svg", open: "https://romm.example.com"}
+  - {title: Dawarich, icon: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/dawarich.png", open: "https://dawarich.example.com"}
+  - {title: SparkyFitness, icon: "dumbbell", open: "https://sparky.example.com"}
+  - {title: Your Spotify, icon: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/your-spotify.svg", open: "https://server.your-tailnet.ts.net:8446"}
+  - {title: Stirling PDF, icon: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/stirling-pdf.svg", open: "https://pdf.example.com"}
+  - {title: ConvertX, icon: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/convertx.png", open: "https://convert.example.com"}
+  - {title: Excalidraw, icon: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/excalidraw.svg", open: "https://excalidraw.example.com"}
+  - {title: Obsidian Sync, icon: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/obsidian.svg", open: "https://obsidian.example.com/_utils/"}
+  - {title: PR Review, icon: "branch", open: "https://prreview.example.com"}
+  - {title: Insta-bot, icon: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/instagram.svg", open: "https://insta-bot.example.com"}
+  - {title: AdGuard Home, icon: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/adguard-home.svg", open: "https://adguard.example.com"}
+  - {title: Netdata, icon: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/netdata.svg", open: "https://netdata.example.com"}
+  - {title: Komodo, icon: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/komodo.svg", open: "https://komodo.example.com"}
+  - {title: Uptime Kuma, icon: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/uptime-kuma.svg", open: "https://kuma.example.com"}
+  - {title: WUD, icon: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/whats-up-docker.svg", open: "https://wud.example.com"}
+  - {title: ntfy, icon: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/ntfy.svg", open: "https://pi.your-tailnet.ts.net"}
