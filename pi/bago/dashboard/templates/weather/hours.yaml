@@ -1,0 +1,22 @@
+# The next hours, side by side. `max` is how many, up to 24.
+# The data is from https://open-meteo.com, which needs no account and is free for non-commercial use. It asks for
+# its name next to the data, and that is what `detail` is for.
+# The place is the `location` of dashboard.yaml. For another one, write `location` in the widget.
+title: Tempo
+detail: Open-Meteo
+size: 6x3
+every: 15m
+request:
+  url: https://api.open-meteo.com/v1/forecast?latitude=${location:latitude}&longitude=${location:longitude}&timezone=auto&hourly=temperature_2m,weather_code,is_day,precipitation_probability&forecast_hours=24
+
+widget: weather
+max: 8
+forecast:
+  times: $.hourly.time
+  label: "{hour}:00"
+  first: agora
+  codes: $.hourly.weather_code
+  is_day: $.hourly.is_day
+  values: $.hourly.temperature_2m
+  unit: °
+  rain: $.hourly.precipitation_probability

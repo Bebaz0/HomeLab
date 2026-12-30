@@ -5,7 +5,7 @@
 options:
   query: Which ones, like author:@me, repo:someone/something or user:someone. Several go together, with a space
 
-detail: {value: $.data.search.issueCount, format: number, text: "{} em aberto"}
+detail: {value: $.data.search.issueCount, format: number, text: "{} abertos"}
 every: 5m
 request:
   url: https://api.github.com/graphql

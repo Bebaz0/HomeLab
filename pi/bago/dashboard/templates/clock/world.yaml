@@ -1,0 +1,11 @@
+# The time in several cities, with the difference to the time zone of dashboard.yaml.
+# For other cities, write `cities` in the widget. After each name goes its time zone, from the column
+# "TZ identifier" of https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
+title: Mundo
+size: 3x4
+widget: clock
+style: world
+cities:
+  Nova Iorque: America/New_York
+  Londres: Europe/London
+  Tóquio: Asia/Tokyo

@@ -1,0 +1,6 @@
+# The seven days of this week in a row.
+size: 6x2
+widget: calendar
+style: week
+week_starts: monday # or sunday
+# date: "{month} {year}" # goes above the days, and needs one more row

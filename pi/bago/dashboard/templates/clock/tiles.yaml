@@ -1,0 +1,5 @@
+# Each digit in a tile, like the clocks of old stations.
+size: 4x3
+widget: clock
+style: tiles
+# seconds: true

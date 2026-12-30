@@ -1,0 +1,5 @@
+# Only today, like a calendar with a page for each day.
+size: 2x3
+widget: calendar
+style: day
+date: "{month} de {year}" # what goes under the number
