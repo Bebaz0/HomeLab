@@ -1,0 +1,37 @@
+name: Estado
+icon: pulse
+widgets:
+  - template: uptime-kuma/status
+    title: Serviços
+    size: 4x5
+    options:
+      url: ${env:UPTIME_KUMA_URL}
+      page: home
+
+  - template: uptime-kuma/monitor
+    title: Vaultwarden
+    size: 4x5
+    options:
+      url: ${env:UPTIME_KUMA_URL}
+      page: home
+      monitor: "5"
+
+  - template: uptime-kuma/monitor
+    title: RomM
+    size: 4x5
+    options:
+      url: ${env:UPTIME_KUMA_URL}
+      page: home
+      monitor: "9"
+
+  - template: komodo/containers
+    title: Contentores
+    size: 6x5
+    options:
+      url: ${env:KOMODO_URL}
+
+  - template: github/search
+    title: Pull requests abertos
+    size: 6x5
+    options:
+      query: is:open+is:pr+author:@me

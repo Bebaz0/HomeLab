@@ -1,0 +1,14 @@
+[Unit]
+Description=BagoEngine server (collects the data for the screen)
+After=network-online.target docker.service tailscaled.service
+Wants=network-online.target
+
+[Service]
+User=bebaz
+EnvironmentFile=/home/bebaz/homelab/pi/bago/bago.env
+ExecStart=/home/bebaz/bago/bin/bago-server /home/bebaz/homelab/pi/bago/dashboard
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

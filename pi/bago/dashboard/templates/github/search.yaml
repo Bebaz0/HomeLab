@@ -1,0 +1,14 @@
+# How many issues or pull requests a search on GitHub finds.
+# It needs github_token in secrets.env. A token that can only read is enough, and it only finds what it can see.
+options:
+  query: What to search for, with + in place of spaces, like is:open+is:pr+author:@me
+
+every: 5m
+request:
+  url: https://api.github.com/search/issues?q=${option:query}&per_page=1
+  headers: {Authorization: "Bearer ${secret:github_token}"}
+
+widget: numbers
+values:
+  - value: $.total_count
+    format: number

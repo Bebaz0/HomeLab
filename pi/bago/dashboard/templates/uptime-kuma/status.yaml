@@ -1,0 +1,28 @@
+# How many services are up and down, from a status page of Uptime Kuma.
+# Kuma only gives this for a published status page, and only counts the monitors on it.
+# "of 0" means that the page has no monitors, or that its name is wrong.
+options:
+  url: The address of Uptime Kuma, like http://server:3001
+  page: The name of the status page in its address. In /status/home it is home
+
+request:
+  url: ${option:url}/api/status-page/heartbeat/${option:page}
+
+widget: numbers
+values: # `[-1:]` is the last check of each monitor. Its status is 1 when it is up, and 0 when it is down.
+  # The shorter `@[-1].status` finds nothing inside a filter, because of a flaw in the JSONPath library.
+  - label: Ativos
+    value: $.heartbeatList[?value(@[-1:].status) == 1]
+    format: count
+    note:
+      value: $.heartbeatList[*]
+      format: count
+      text: de {}
+  - label: Em baixo
+    value: $.heartbeatList[?value(@[-1:].status) == 0]
+    format: count
+    alert: "> 0"
+    note:
+      value: $.heartbeatList[*]
+      format: count
+      text: de {}

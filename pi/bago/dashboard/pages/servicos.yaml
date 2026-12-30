@@ -1,0 +1,7 @@
+name: Serviços
+icon: grid
+widgets:
+  - template: servicos
+    title: Serviços
+    size: 12x10
+    frameless: true

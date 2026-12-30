@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<!-- O labwc só com o Bago: sem barras de título, e o toque rodado como o ecrã. -->
+<labwc_config>
+  <core><decoration>server</decoration></core>
+  <touch deviceName="" mapToOutput="DSI-2" mouseEmulation="no"/>
+  <libinput>
+    <device category="touch">
+      <!-- Para o ecrã com transform 90. Se estiver montado ao contrário: transform 270 e "0 1 0 -1 0 1". -->
+      <calibrationMatrix>0 -1 1 1 0 0</calibrationMatrix>
+    </device>
+  </libinput>
+  <keyboard>
+    <!-- O sessao.sh carrega nesta tecla para esconder o rato, que senão aparece até ao primeiro toque. -->
+    <keybind key="W-h"><action name="HideCursor"/></keybind>
+  </keyboard>
+  <windowRules>
+    <windowRule identifier="*" serverDecoration="no"/>
+    <windowRule identifier="bago-screen"><action name="ToggleFullscreen"/></windowRule>
+  </windowRules>
+</labwc_config>

@@ -1,0 +1,38 @@
+# The containers that Komodo sees, and how many images have a new version.
+# It needs komodo_key and komodo_secret in secrets.env, from a Service User that can only read:
+# Komodo only counts the servers and stacks this user can see, so "of 0" means that it sees none.
+# The updates are only of stacks where Komodo was told to look for them.
+options:
+  url: The address of Komodo, like http://server:9120
+
+requests:
+  containers:
+    url: ${option:url}/read
+    headers: {X-Api-Key: "${secret:komodo_key}", X-Api-Secret: "${secret:komodo_secret}"}
+    body: {type: GetContainersSummary, params: {}}
+    every: 30s
+  stacks: # without `limit: 0`, Komodo only sends the first ones
+    url: ${option:url}/read
+    headers: {X-Api-Key: "${secret:komodo_key}", X-Api-Secret: "${secret:komodo_secret}"}
+    body: {type: ListStacks, params: {limit: 0}}
+    every: 10m
+
+widget: numbers
+values:
+  - label: A correr
+    value: $.containers.running
+    format: number
+    note:
+      value: $.containers.total
+      format: number
+      text: de {}
+  - label: Parados
+    value: $.containers.stopped
+    format: number
+  - label: Com problemas
+    value: $.containers.unhealthy
+    format: number
+    alert: "> 0"
+  - label: Atualizações
+    value: $.stacks[*].info.services[?@.update_available == true]
+    format: count
