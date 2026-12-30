@@ -14,7 +14,7 @@ My dashboard on the Pi's 7 inch touch screen, drawn by [BagoEngine](https://gith
 Build `bago-server` and `bago-screen` on another machine, for ARM64 Debian trixie, and copy them to `~/bago/bin`. Then, on the Pi:
 
 ```bash
-sudo apt install --no-install-recommends labwc wlr-randr chromium squeekboard adwaita-icon-theme librsvg2-common libglib2.0-bin gsettings-desktop-schemas
+sudo apt install --no-install-recommends labwc wlr-randr chromium squeekboard wtype adwaita-icon-theme librsvg2-common libglib2.0-bin gsettings-desktop-schemas
 
 cd ~/homelab/pi/bago   # fill in the three copies, git ignores them
 cp bago.env.example bago.env
