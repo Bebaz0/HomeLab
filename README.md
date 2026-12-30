@@ -9,7 +9,7 @@ Each service is a Docker Compose stack in its own folder. I reach them on the ho
 | Name | Hardware | Runs |
 |---|---|---|
 | arroz | Old laptop, Ubuntu Server LTS | Almost everything (the folders at the root of this repo) |
-| pi | Raspberry Pi 5, 8 GB, running from an SD card | Uptime Kuma, a second AdGuard and a second ntfy (the [`pi/`](pi/) folder) |
+| pi | Raspberry Pi 5, 8 GB, running from an SD card | Uptime Kuma, a second AdGuard, a second ntfy and [Bago](pi/bago/) on a touch screen (the [`pi/`](pi/) folder) |
 
 Both are always on.
 
@@ -61,6 +61,8 @@ I add another old laptop only when these two can't keep up.
 **[PR Review](prreview/)** runs ruff, bandit and semgrep on the files changed in my open pull requests and publishes a report. Problems on the changed lines are listed apart from older ones.
 
 **[insta-bot](insta-bot/)** watches an Instagram group chat and replies "bora" when a friend invites me to play League of Legends. It runs in the evening and has a small control panel.
+
+**[Bago](pi/bago/)** is the dashboard on the Pi's 7 inch touch screen. It shows how arroz and the services are doing. This repo has only my configuration: the engine that draws it is mine too, and is still private.
 
 ## Nod
 
