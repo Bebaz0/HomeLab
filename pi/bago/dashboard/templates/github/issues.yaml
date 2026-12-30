@@ -1,0 +1,38 @@
+# How many issues are open, and the title and age of the newest ones.
+# It needs github_token in secrets.env. A token that can only read is enough, and it only finds what it can see.
+# The icon is in icons/github, and is the one GitHub uses.
+# For more of them, change `max` and the size. It asks GitHub for 20.
+options:
+  query: Which ones, like user:@me, assignee:@me or repo:someone/something. Several go together, with a space
+
+detail: {value: $.data.search.issueCount, format: number, text: "{} em aberto"}
+every: 5m
+request:
+  url: https://api.github.com/graphql
+  headers: {Authorization: "Bearer ${secret:github_token}"}
+  body:
+    variables: {search: "is:open is:issue archived:false sort:created-desc ${option:query}"}
+    query: |
+      query($search: String!) {
+        search(query: $search, type: ISSUE, first: 20) {
+          issueCount
+          nodes {
+            ... on Issue {
+              title
+              createdAt
+              repository { name }
+            }
+          }
+        }
+      }
+
+widget: list
+rows: $.data.search.nodes
+values:
+  - label: $.title
+    label_icon: github/issue-opened
+    label_color: green
+    note: $.repository.name
+    value: $.createdAt
+    format: age
+max: 4

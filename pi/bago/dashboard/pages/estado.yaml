@@ -2,36 +2,46 @@ name: Estado
 icon: pulse
 widgets:
   - template: uptime-kuma/status
-    title: Serviços
+    title: Disponibilidade
     size: 4x5
     options:
       url: ${env:UPTIME_KUMA_URL}
       page: home
-
-  - template: uptime-kuma/monitor
-    title: Vaultwarden
-    size: 4x5
-    options:
-      url: ${env:UPTIME_KUMA_URL}
-      page: home
-      monitor: "5"
-
-  - template: uptime-kuma/monitor
-    title: RomM
-    size: 4x5
-    options:
-      url: ${env:UPTIME_KUMA_URL}
-      page: home
-      monitor: "9"
 
   - template: komodo/containers
     title: Contentores
-    size: 6x5
+    size: 4x5
     options:
       url: ${env:KOMODO_URL}
 
-  - template: github/search
-    title: Pull requests abertos
+  - title: Uptime
+    detail: últimas 24 h
+    size: 4x5
+    request:
+      url: ${env:UPTIME_KUMA_URL}/api/status-page/heartbeat/home
+    widget: numbers
+    values: # o número é o do monitor no Uptime Kuma, em /dashboard/5
+      - label: Vaultwarden
+        value: $.uptimeList["5_24"]
+        format: percent
+        source_unit: fraction
+        alert: "< 99"
+      - label: RomM
+        value: $.uptimeList["9_24"]
+        format: percent
+        source_unit: fraction
+        alert: "< 99"
+
+  - template: github/pull-requests
+    title: Pull requests
     size: 6x5
+    on_touch: {open: "https://github.com/pulls"}
     options:
-      query: is:open+is:pr+author:@me
+      query: author:@me
+
+  - template: github/issues
+    title: Issues
+    size: 6x5
+    on_touch: {open: "https://github.com/issues"}
+    options:
+      query: user:@me

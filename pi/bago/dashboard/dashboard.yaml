@@ -12,7 +12,6 @@ widgets:
     position: 1,11
 pages:
   - $include: pages/inicio.yaml
-  - $include: pages/sala.yaml
   - $include: pages/metricas.yaml
   - $include: pages/estado.yaml
   - $include: pages/servicos.yaml

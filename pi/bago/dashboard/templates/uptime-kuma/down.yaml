@@ -1,0 +1,14 @@
+# How many services are down now, for a small widget. See status.yaml for the details.
+options:
+  url: The address of Uptime Kuma, like http://server:3001
+  page: The name of the status page in its address. In /status/home it is home
+
+detail: {value: "$.heartbeatList[*]", format: count, text: "de {}"}
+request:
+  url: ${option:url}/api/status-page/heartbeat/${option:page}
+
+widget: numbers
+values:
+  - value: $.heartbeatList[?value(@[-1:].status) == 0]
+    format: count
+    alert: "> 0"

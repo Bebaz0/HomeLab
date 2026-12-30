@@ -1,0 +1,15 @@
+# How many images have a new version, for a small widget. See containers.yaml for the details.
+options:
+  url: The address of Komodo, like http://server:9120
+
+detail: por instalar
+every: 10m
+request: # without `limit: 0`, Komodo only sends the first ones
+  url: ${option:url}/read
+  headers: {X-Api-Key: "${secret:komodo_key}", X-Api-Secret: "${secret:komodo_secret}"}
+  body: {type: ListStacks, params: {limit: 0}}
+
+widget: numbers
+values:
+  - value: $[*].info.services[?@.update_available == true]
+    format: count

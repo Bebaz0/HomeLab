@@ -1,0 +1,16 @@
+# How many containers have a problem now, for a small widget. See containers.yaml for the details.
+options:
+  url: The address of Komodo, like http://server:9120
+
+detail: {value: "$.total", format: number, text: "de {}"}
+every: 30s
+request:
+  url: ${option:url}/read
+  headers: {X-Api-Key: "${secret:komodo_key}", X-Api-Secret: "${secret:komodo_secret}"}
+  body: {type: GetContainersSummary, params: {}}
+
+widget: numbers
+values:
+  - value: $.unhealthy
+    format: number
+    alert: "> 0"
