@@ -1,0 +1,27 @@
+# Uma página para deixar aberta: a sala, as horas, o mês e o tempo.
+name: Sala
+icon: moon
+widgets:
+  - widget: image
+    size: 7x6
+    position: 1,1
+    image: images/salao-da-mare.gif # feito com 714x336, o tamanho deste cartão no ecrã
+
+  - template: clock/digital
+    size: 5x3
+    position: 8,1
+
+  - template: calendar/month
+    size: 5x7
+    position: 8,4
+
+  - widget: gallery
+    size: 7x4
+    position: 1,7
+    slide_every: 20s
+    widgets:
+      - template: weather/complete
+        title: Agora em Lisboa
+
+      - template: weather/week
+        title: Próximos dias

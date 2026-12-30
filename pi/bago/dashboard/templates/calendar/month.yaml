@@ -1,0 +1,7 @@
+# This month, with today marked.
+size: 4x5
+widget: calendar
+style: month
+date: "{month} de {year}" # what goes above the days
+week_starts: monday    # or sunday
+# week_numbers: true
