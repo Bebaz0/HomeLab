@@ -1,0 +1,23 @@
+# The next days, one under the other, with a bar from the lowest to the highest temperature.
+# The data is from https://open-meteo.com, which needs no account and is free for non-commercial use. It asks for
+# its name next to the data, and that is what `detail` is for.
+# The place is the `location` of dashboard.yaml. For another one, write `location` in the widget.
+title: Tempo
+detail: Open-Meteo
+size: 4x5
+every: 15m
+request:
+  url: https://api.open-meteo.com/v1/forecast?latitude=${location:latitude}&longitude=${location:longitude}&timezone=auto&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=7
+
+widget: weather
+max: 5 # up to 7
+forecast:
+  times: $.daily.time
+  label: "{weekday_short}" # the first three letters of the day
+  first: hoje
+  codes: $.daily.weather_code
+  values: $.daily.temperature_2m_max
+  lows: $.daily.temperature_2m_min
+  unit: °
+  rain: $.daily.precipitation_probability_max
+  layout: rows

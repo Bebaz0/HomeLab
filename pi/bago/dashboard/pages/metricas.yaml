@@ -8,9 +8,10 @@ vars: # o que se pode escolher nesta página, e o valor com que começa
       RAM: contexts=system.ram&dimensions=used&aggregation=sum&options=percentage
       Temperatura: contexts=system.hw.sensor.temperature.input&aggregation=max
       Disco: contexts=disk.space&labels=mount_point:/&dimensions=used&aggregation=sum&options=percentage
+      Rede: contexts=system.net&aggregation=sum
   unit:
     value: "%"
-    options: ["%", °C]
+    options: ["%", °C, kb/s]
   period:
     value: 24 h
     options: # em segundos
@@ -92,5 +93,7 @@ widgets:
   - template: netdata/network
     title: Rede
     size: 3x2
+    on_touch:
+      set: {metric: Rede, unit: kb/s}
     options:
       url: ${env:NETDATA_URL}

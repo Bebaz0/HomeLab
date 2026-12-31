@@ -1,6 +1,24 @@
 name: Início
 icon: home
 widgets:
+  - template: cena # o link do GIF está em templates/cena.yaml
+    size: 5x5
+
+  - template: clock/stacked
+    size: 3x5
+
+  - widget: gallery
+    size: 4x5
+    slide_every: 20s
+    widgets:
+      - template: weather/details
+        title: Lisboa
+
+      - template: weather/days
+        title: Próximos dias
+
+      - template: calendar/month
+
   - template: netdata/server
     title: arroz
     size: 4x5
@@ -14,31 +32,31 @@ widgets:
     on_touch: {open: servicos}
     max: 5 # os outros contam-se no último quadrado
 
-  - template: komodo/containers
-    title: Contentores
+  - widget: gallery
     size: 4x5
-    on_touch: {open: estado}
-    options:
-      url: ${env:KOMODO_URL}
+    slide_every: 15s
+    widgets:
+      - template: komodo/containers
+        title: Contentores
+        on_touch: {open: estado}
+        options:
+          url: ${env:KOMODO_URL}
 
-  - template: uptime-kuma/status
-    title: Disponibilidade
-    size: 4x5
-    on_touch: {open: estado}
-    options:
-      url: ${env:UPTIME_KUMA_URL}
-      page: home
+      - template: uptime-kuma/status
+        title: Disponibilidade
+        on_touch: {open: estado}
+        options:
+          url: ${env:UPTIME_KUMA_URL}
+          page: home
 
-  - template: netdata/top-memory
-    title: Quem gasta mais
-    size: 4x5
-    on_touch: {open: metricas}
-    options:
-      url: ${env:NETDATA_URL}
+      - template: netdata/top-memory
+        title: Quem gasta mais
+        on_touch: {open: metricas}
+        options:
+          url: ${env:NETDATA_URL}
 
-  - template: adguard/queries
-    title: DNS
-    size: 4x5
-    on_touch: {open: metricas}
-    options:
-      url: ${env:ADGUARD_URL}
+      - template: adguard/queries
+        title: DNS
+        on_touch: {open: metricas}
+        options:
+          url: ${env:ADGUARD_URL}

@@ -1,0 +1,5 @@
+# A imagem do Início. Copia para cena.yaml, que fica fora do git, e troca só a linha `image`.
+# Pode ser o link direto de um GIF ou de uma imagem, até 10 MB, ou um ficheiro da pasta do dashboard.
+widget: image
+image: images/salao-da-mare.gif
+fit: cover # enche o cartão e corta o que sobra. Com `contain`, mostra tudo e deixa margens

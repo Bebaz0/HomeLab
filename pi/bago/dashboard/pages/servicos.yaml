@@ -3,5 +3,28 @@ icon: grid
 widgets:
   - template: servicos
     title: Serviços
-    size: 12x10
+    size: 12x8
     frameless: true
+
+  # Antes de abrir um serviço, o que precisa de atenção.
+  - template: uptime-kuma/down
+    title: Serviços em baixo
+    size: 4x2
+    on_touch: {open: estado}
+    options:
+      url: ${env:UPTIME_KUMA_URL}
+      page: home
+
+  - template: komodo/unhealthy
+    title: Contentores com problemas
+    size: 4x2
+    on_touch: {open: estado}
+    options:
+      url: ${env:KOMODO_URL}
+
+  - template: komodo/updates
+    title: Atualizações
+    size: 4x2
+    on_touch: {open: estado}
+    options:
+      url: ${env:KOMODO_URL}

@@ -1,0 +1,6 @@
+# The twelve months, with today marked. It takes a whole page.
+size: 12x10
+widget: calendar
+style: year
+date: "{year}"
+week_starts: monday # or sunday

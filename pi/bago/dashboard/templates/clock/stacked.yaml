@@ -1,0 +1,5 @@
+# The hour over the minutes, for a narrow place.
+size: 2x4
+widget: clock
+style: stacked
+date: "{weekday}, {day} de {month}"

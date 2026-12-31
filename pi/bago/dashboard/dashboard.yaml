@@ -1,7 +1,13 @@
 version: 1
 name: Posto de controlo
 theme: linear
-browser: chromium
+browser:
+  use: chromium
+  keep: 5m # depois de voltar, a página fica em espera este tempo
+timezone: Europe/Lisbon
+location: 38.72, -9.14 # o centro de Lisboa, para o tempo
+weekdays: [segunda, terça, quarta, quinta, sexta, sábado, domingo]
+months: [janeiro, fevereiro, março, abril, maio, junho, julho, agosto, setembro, outubro, novembro, dezembro]
 widgets:
   - widget: dock
     size: 12x2

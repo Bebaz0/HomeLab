@@ -1,0 +1,29 @@
+# The sky and the temperature now.
+# The data is from https://open-meteo.com, which needs no account and is free for non-commercial use. It asks for
+# its name next to the data, and that is what `detail` is for.
+# The place is the `location` of dashboard.yaml. For another one, write `location` in the widget.
+title: Tempo
+detail: Open-Meteo
+size: 4x3
+every: 15m
+request:
+  url: https://api.open-meteo.com/v1/forecast?latitude=${location:latitude}&longitude=${location:longitude}&timezone=auto&current=temperature_2m,apparent_temperature,weather_code,is_day
+
+widget: weather
+condition:
+  code: $.current.weather_code
+  is_day: $.current.is_day
+  names: # yours to change
+    clear: Céu limpo
+    partly_cloudy: Algumas nuvens
+    cloudy: Nublado
+    fog: Nevoeiro
+    drizzle: Chuviscos
+    rain: Chuva
+    snow: Neve
+    thunderstorm: Trovoada
+values:
+  - value: $.current.temperature_2m
+    format: whole
+    unit: °
+    note: {value: $.current.apparent_temperature, format: whole, text: "Sensação de {}°"}

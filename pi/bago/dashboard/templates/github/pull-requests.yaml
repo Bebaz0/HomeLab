@@ -1,0 +1,50 @@
+# How many pull requests are open, and the title and state of the ones that changed last.
+# It needs github_token in secrets.env. A token that can only read is enough, and it only finds what it can see.
+# The icons are in icons/github, and are the ones GitHub uses.
+# For more of them, change `max` and the size. It asks GitHub for 20.
+options:
+  query: Which ones, like author:@me, repo:someone/something or user:someone. Several go together, with a space
+
+detail: {value: $.data.search.issueCount, format: number, text: "{} abertos"}
+every: 5m
+request:
+  url: https://api.github.com/graphql
+  headers: {Authorization: "Bearer ${secret:github_token}"}
+  body:
+    variables: {search: "is:open is:pr archived:false sort:updated-desc ${option:query}"}
+    query: |
+      query($search: String!) {
+        search(query: $search, type: ISSUE, first: 20) {
+          issueCount
+          nodes {
+            ... on PullRequest {
+              title
+              isDraft
+              mergeable
+              reviewDecision
+              repository { name }
+              statusCheckRollup { state }
+            }
+          }
+        }
+      }
+
+widget: list
+rows: $.data.search.nodes
+values:
+  - label: $.title
+    label_icon: github/git-pull-request
+    label_color: green
+    note: $.repository.name
+    value: "" # when none of these is true, there is nothing to say
+    states: # the first one that is true wins, and `text: Approved` in place of `icon` writes it in words
+      - {when: {$.isDraft: true}, label_icon: github/git-pull-request-draft}
+      - {when: {$.mergeable: CONFLICTING}, icon: github/alert, color: yellow}
+      - {when: {$.statusCheckRollup.state: FAILURE}, icon: github/x-circle, color: red}
+      - {when: {$.statusCheckRollup.state: ERROR}, icon: github/x-circle, color: red}
+      - {when: {$.reviewDecision: CHANGES_REQUESTED}, icon: github/file-diff, color: red}
+      - {when: {$.statusCheckRollup.state: PENDING}, icon: github/clock, color: yellow}
+      - {when: {$.reviewDecision: APPROVED}, icon: github/check, color: green}
+      - {when: {$.reviewDecision: REVIEW_REQUIRED}, icon: github/eye}
+      - {when: {$.statusCheckRollup.state: SUCCESS}, icon: github/check-circle, color: green}
+max: 4

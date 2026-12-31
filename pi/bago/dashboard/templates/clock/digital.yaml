@@ -1,0 +1,8 @@
+# The time in large digits, with the date under it.
+# The words in the date are yours to change, like "{day} de {month}". It takes {weekday}, {weekday_short}, {day},
+# {month}, {month_short}, {year}, {hour} and {minute}. Without `date`, there is only the clock.
+size: 4x3
+widget: clock
+style: digital
+date: "{weekday}, {day} de {month}"
+# seconds: true

@@ -1,0 +1,5 @@
+# A clock with hands.
+size: 3x4
+widget: clock
+style: analog
+seconds: true
