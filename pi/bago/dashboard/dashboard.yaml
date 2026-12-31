@@ -12,6 +12,14 @@ widgets:
   - widget: dock
     size: 12x2
     position: 1,11
+    items: # depois das páginas
+      - title: Suspender
+        icon: power
+        power: suspend # apaga só o ecrã, e o toque seguinte volta a ligá-lo
+        on_hold: # o menu que abre com o dedo em cima
+          - {title: Suspender, icon: moon, power: suspend}
+          - {title: Reiniciar, icon: restart, power: restart, confirm: Toca outra vez para reiniciar}
+          - {title: Desligar, icon: power, power: shut_down, confirm: Toca outra vez para desligar}
 pages:
   - $include: pages/inicio.yaml
   - $include: pages/metricas.yaml
