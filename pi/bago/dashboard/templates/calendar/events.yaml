@@ -1,0 +1,36 @@
+# Os próximos eventos de um calendário, até 60 dias a contar de hoje. Serve qualquer endereço em iCal.
+# No Google Calendar, no computador: Definições, o calendário, "Integrar calendário", e copiar o "Endereço secreto em formato
+# iCal". Quem o tiver lê o calendário todo, por isso fica em secrets.env, como uma palavra-passe.
+options:
+  url: O endereço do calendário
+
+size: 4x5
+title: Agenda
+detail: próximos 60 dias
+every: 15m
+request:
+  url: ${option:url}
+  answer: ical
+widget: list
+rows: $.events
+values:
+  - label: $.title
+    note: {value: $.start, format: date, text: "{}"}
+    value: $.start
+    format: time
+    states:
+      - {when: {$.all_day: true}, text: dia inteiro}
+max: 4
+color: peacock
+# Por palavras no título, sem contar as maiúsculas. Ganha a palavra mais comprida. Os nomes das cores são os do Google
+# Calendar: tomato, flamingo, tangerine, banana, sage, basil, peacock, blueberry, lavender, grape e graphite.
+colors:
+  aniversário: tomato
+  ginásio: basil
+  treino: basil
+  aula: blueberry
+  exame: tangerine
+  reunião: graphite
+  consulta: flamingo
+  dentista: flamingo
+  jantar: grape
