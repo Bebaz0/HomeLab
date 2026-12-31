@@ -1,0 +1,20 @@
+[Unit]
+Description=Turn the touch panel on again when it did not answer at boot
+# Sometimes the panel is still waking up when Linux looks for it ("Goodix-TS: I2C communication failure"),
+# and Linux does not try twice. labwc takes the panel whenever it appears, so nothing waits for this.
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c '\
+  for try in $$(seq 30); do \
+    for panel in /sys/bus/i2c/devices/*-005d; do \
+      if [ -e "$$panel/driver" ]; then echo "the touch panel is on, after $$try tries"; exit 0; fi; \
+      if [ -e "$$panel" ]; then basename "$$panel" > /sys/bus/i2c/drivers/Goodix-TS/bind; fi; \
+    done; \
+    sleep 1; \
+  done; \
+  echo "the touch panel never answered"; exit 1'
+
+[Install]
+WantedBy=multi-user.target
