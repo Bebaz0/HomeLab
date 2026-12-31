@@ -21,3 +21,16 @@ values:
     states:
       - {when: {$.all_day: true}, text: dia inteiro}
 max: 4
+color: peacock
+# Por palavras no título, sem contar as maiúsculas. Ganha a palavra mais comprida. Os nomes das cores são os do Google
+# Calendar: tomato, flamingo, tangerine, banana, sage, basil, peacock, blueberry, lavender, grape e graphite.
+colors:
+  aniversário: tomato
+  ginásio: basil
+  treino: basil
+  aula: blueberry
+  exame: tangerine
+  reunião: graphite
+  consulta: flamingo
+  dentista: flamingo
+  jantar: grape
