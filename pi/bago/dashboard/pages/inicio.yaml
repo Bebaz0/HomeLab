@@ -11,6 +11,10 @@ widgets:
     size: 4x5
     slide_every: 20s
     widgets:
+      - template: calendar/events
+        options:
+          url: ${secret:calendar}
+
       - template: weather/details
         title: Lisboa
 
